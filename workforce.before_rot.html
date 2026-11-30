@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#174d37">
+<title>WORKFORCE QC</title>
+<style>
+:root{--green:#174d37;--green2:#23734e;--mint:#eaf5ee;--bg:#f4f7f5;--ink:#17231c;--muted:#68766e;--line:#e1e9e3;--white:#fff;--orange:#fff3df;--red:#fff0ef;--blue:#edf4ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 13px;background:var(--green);color:#fff;font-weight:650}button.secondary{background:#edf3ef;color:var(--green);border:1px solid var(--line)}button.danger{background:#fff0ef;color:#a52e29;border:1px solid #f3d4d1}button.small{padding:7px 10px;font-size:13px}
+header{display:none!important}header{background:linear-gradient(120deg,#123e2c,#23734e);color:white;padding:18px max(16px,calc((100% - 1180px)/2)) 16px}
+.headrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:12px;letter-spacing:1.4px;opacity:.8}.brandtitle{font-size:23px;font-weight:800;margin-top:2px}.userpill{border:1px solid #ffffff55;background:#ffffff18;border-radius:999px;padding:7px 11px;font-size:12px}
+main{max-width:1180px;margin:0 auto;padding:16px}.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px;position:sticky;top:0;background:var(--bg);z-index:5}.tab{white-space:nowrap;background:#e8eee9;color:#435249;border:1px solid var(--line);padding:9px 13px;border-radius:999px}.tab.active{background:var(--green);color:white}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;min-width:0}.hero{background:var(--green);color:white;border-radius:16px;padding:17px;margin-bottom:13px}.hero small{color:#d2e6d9}.metric{font-size:27px;font-weight:800;margin-top:4px}.muted{color:var(--muted);font-size:13px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 0 9px}.sectionhead h2{font-size:18px;margin:0}.pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#edf3ef;color:#3d5c49;font-size:12px;font-weight:650}.pill.good{background:#e7f5eb;color:#176b3b}.pill.warn{background:#fff3df;color:#8a5700}.pill.bad{background:#fff0ef;color:#a52e29}.pill.blue{background:#edf4ff;color:#285b9a}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#68766e;font-weight:650;background:#fafcfb}tr:last-child td{border-bottom:0}.tablewrap{overflow:auto}h1,h2,h3,p{margin-top:0}h1{font-size:21px;margin-bottom:5px}h3{font-size:15px;margin:0 0 10px}.actions{display:flex;flex-wrap:wrap;gap:7px}.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.field label{font-size:12px;color:var(--muted);font-weight:650}.field input,.field select,.field textarea{width:100%;border:1px solid #d7e1da;border-radius:10px;padding:10px;background:#fff;color:var(--ink);min-width:0}.field textarea{min-height:70px}.formrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.checkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.check{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:10px;font-size:13px}.check input{margin-top:3px}.notice{background:#fff8e9;border:1px solid #f1dfb8;color:#75541a;padding:11px 12px;border-radius:12px;font-size:13px;margin-bottom:12px}.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed #cbd8ce;border-radius:12px}.bar{height:8px;background:#edf2ee;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:#3a9862;border-radius:99px}.person{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.person:last-child{border:0}.person strong{font-size:14px}.xl{border-collapse:separate;border-spacing:0;font-size:12.5px;width:auto}.xl th,.xl td{border:1px solid #d5ded8;padding:6px 7px;white-space:nowrap;background:#fff;vertical-align:middle}.xl th{background:#eef3ef;text-align:center;font-size:11.5px}.xl td.ax,.xl th.ax{text-align:center}.xl .s1{position:sticky;left:0;z-index:2;min-width:96px}.xl .s2{position:sticky;left:96px;z-index:2;min-width:56px;box-shadow:2px 0 3px #0000000d}.xl th.s1,.xl th.s2{background:#eef3ef;z-index:3}.xl tr.grp td{background:#dfeee4;color:#174d37;font-weight:700;font-size:11.5px;letter-spacing:.5px}.xl tr.miss td{background:#fff3f2}.xl tr.empty td{background:#fafcfb}.xl tr.off td{background:#fff5f4}.xl input[type=checkbox]{width:19px;height:19px}.xl select{padding:7px;border:1px solid #d7e1da;border-radius:8px;background:#fff;font-size:13px}.xl input[type=number]{width:72px;padding:7px;border:1px solid #d7e1da;border-radius:8px;font-size:14px}table.xl.sm{min-width:0;width:100%}.hidden{display:none!important}.footer{color:#849087;font-size:11px;text-align:center;padding:20px 0 8px}
+@media(max-width:760px){main{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.headrow{align-items:flex-start}.userpill{font-size:11px}.formrow{grid-template-columns:1fr}.card{padding:13px}table{min-width:560px}}
+</style>
+<script src="html2canvas.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';document.head.appendChild(s)"></script></head>
+<body>
+<header><div class="headrow"><div><div class="brand">INTERNAL QC · PERSONNEL MANAGEMENT</div><div class="brandtitle">WORKFORCE QC</div><div style="font-size:12px;color:#d2e6d9">Quản lý nhân sự · Công việc · Chấm công</div></div><div class="userpill" style="font-size:14px;font-weight:800;padding:7px 12px">LÊ TRUNG TUYẾN - 1858</div></div></header>
+<main>
+<div class="tabs" id="tabs">
+<button class="tab active" data-page="overview">Tổng quan</button><button class="tab" data-page="assign">Phân công</button><button class="tab" data-page="attendance">Chấm công</button><button class="tab" data-page="leave">Nghỉ phép</button><button class="tab" data-page="staff">Nhân viên</button><button class="tab" data-page="report">Thống kê</button>
+</div>
+<div id="app"></div>
+<div class="footer">WORKFORCE QC · Dữ liệu lưu trên trình duyệt của thiết bị này</div>
+</main>
+<script>
+if(window.__EMBED)document.documentElement.classList.add('embed');
+const workers = [
+ {id:"0869",role:"Leader",area:"Quản lý",skills:[],support:[]},
+ {id:"0981",role:"Sub Leader",area:"Line / Recheck",skills:["Sub Line","Sub Recheck"],support:[]},
+ {id:"1858",role:"Sub Leader",area:"Line / Recheck",skills:["Sub Line","Sub Recheck"],support:[]},
+ {id:"1384",role:"Supporter",area:"Line / Recheck",skills:["Support Line","Support Recheck"],support:["Sub Recheck"]},
+ {id:"1454",role:"Supporter",area:"Line / Recheck",skills:["Support Line","Support Recheck"],support:[]},
+ {id:"1234",role:"Công nhân",area:"Line / Recheck",skills:["Đo Auto","Parking","Recheck","Đo tay","Đo Coat","Rework LA","Đo theo dõi thời gian","Đo ST","Vệ sinh"],support:["Support Line"]},
+ {id:"1861",role:"Công nhân",area:"Line / Recheck",skills:["Đo Auto","Parking","Recheck","Đo tay","Đo Coat","Rework LA","Đo theo dõi thời gian","Đo ST","Vệ sinh"],support:["Support Line"]},
+ {id:"1390",role:"Công nhân",area:"Line / Recheck",skills:["Đo Auto","Parking","Recheck","Đo tay","Đo Coat","Rework LA","Đo theo dõi thời gian","Đo ST","Vệ sinh"],support:[]},
+ {id:"1941",role:"Công nhân",area:"Line / Recheck",skills:["Đo Auto","Parking","Recheck","Đo tay","Đo Coat","Rework LA","Đo theo dõi thời gian","Đo ST","Vệ sinh"],support:[]},
+ {id:"1437",role:"Công nhân",area:"Line / Recheck",skills:["Đo Auto","Parking","Recheck","Đo tay","Đo Coat","Đo theo dõi thời gian","Đo ST","Vệ sinh"],support:[]},
+ {id:"T-3535",role:"Công nhân",area:"Line",skills:["Đo Auto","Parking","Đo Coat"],support:[]}
+];
+const jobs=["Recheck","Đo Auto","Parking","Đo tay","Đo Coat","Rework LA","Đo theo dõi thời gian","Đo ST","Vệ sinh","Đo gauge","Hỗ trợ","Sub Line","Sub Recheck","Support Line","Support Recheck"];
+const auxiliary=["Đo tay","Đo Coat","Rework LA","Đo theo dõi thời gian","Đo ST","Vệ sinh","Đo gauge","Hỗ trợ"];
+const today=()=>new Date().toISOString().slice(0,10);
+const monthNow=()=>today().slice(0,7);
+let state=null;try{state=JSON.parse(localStorage.getItem("wqc")||"null")}catch(e){}
+state=state||{attendance:[],ot:[],leave:[],assignments:[],skillOverrides:{},rotation:{},extra:[]};
+state.extra=state.extra||[];state.joined=state.joined||{};state.auxToday=state.auxToday||{};state.outToday=state.outToday||{};state.auxFix=state.auxFix||{};state.extra.forEach(w=>workers.push(w));state.removed=state.removed||[];state.days=state.days||{};state.rotDef=state.rotDef||null;state.dayOff=state.dayOff||{};state.dayWork=state.dayWork||{};state.auxRow=state.auxRow||{};state.auxPos=state.auxPos||{};state.noteRow=state.noteRow||{};state.subPick=state.subPick||{};state.subPickPM=state.subPickPM||{};state.otDraft=state.otDraft||{};state.otSaved=state.otSaved||{};state.removed.forEach(id=>{const i=workers.findIndex(w=>w.id===id);if(i>=0)workers.splice(i,1)});
+let page="overview";
+state.profile=state.profile||{};state.otherWork=state.otherWork||{};
+function owOf(id,d){return (state.otherWork[d]||{})[id]||""}
+function setOW(id,d,v){(state.otherWork[d]=state.otherWork[d]||{})[id]=v;save()}
+const ROLE_SK={"Supporter":["Support Line","Support Recheck"],"Sub Leader":["Sub Line","Sub Recheck"]};
+workers.forEach(w=>{const p=state.profile[w.id];if(p){if(p.name!==undefined)w.name=p.name;if(p.role){w.role=p.role;w.skills=p.skills||ROLE_SK[p.role]||[];w.support=[]}}});
+function LID(){const l=workers.find(w=>w.role==="Leader"&&!w.extra);return l?l.id:""}
+function lab(id){const w=person(id);return w&&w.name?id+" · "+w.name:id}
+function nm(id){const w=person(id);return w&&w.name?` <span class="muted">${esc(w.name)}</span>`:""}
+function idOpts(a){return a.map(id=>`<option value="${esc(id)}">${esc(lab(id))}</option>`).join("")}
+function keepY(f){const y=window.scrollY;f();render();window.scrollTo(0,y)}
+function setName(id,v){const w=person(id);if(!w)return;w.name=v.trim();(state.profile[id]=state.profile[id]||{}).name=w.name;save();keepY(()=>{})}
+function setRole(id,r){const w=person(id);if(!w)return;w.role=r;w.skills=ROLE_SK[r]||[];w.support=[];Object.keys(state.skillOverrides).forEach(k=>{if(k.startsWith(id+"|"))delete state.skillOverrides[k]});const p=state.profile[id]=state.profile[id]||{};p.role=r;p.skills=w.skills;save();keepY(()=>{})}
+let askKey=null;
+function toast(m){const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#123e2c;color:#fff;padding:11px 16px;border-radius:12px;z-index:99;max-width:90%;box-shadow:0 4px 14px #0004';document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}
+function ask(k,m){if(askKey===k){askKey=null;return true}askKey=k;toast(m);setTimeout(()=>{if(askKey===k)askKey=null},4000);return false}
+function save(){try{localStorage.setItem("wqc",JSON.stringify(state))}catch(e){}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function person(id){return workers.find(w=>w.id===id)}
+const subSup=["Sub Line","Sub Recheck","Support Line","Support Recheck"];
+function isWorker(w){return w.role==="Công nhân"||!!w.extra}
+function skillList(w){return isWorker(w)?jobs.filter(j=>!subSup.includes(j)):w.skills}
+function supportOpts(w){return isWorker(w)?["Support Line","Support Recheck"]:w.role==="Supporter"?["Sub Line","Sub Recheck"]:w.role==="Sub Leader"?["Leader"]:[]}
+function supportBox(w){const ks=supportOpts(w).filter(k=>!skillList(w).includes(k));if(!ks.length)return "";return `<div class="muted" style="margin:10px 0 6px">Skill hỗ trợ thay thế (${ks.map(esc).join(" / ")})</div><div class="checkgrid">${ks.map(k=>`<label class="check"><input type="checkbox" ${skillOK(w.id,k)?"checked":""} onchange="setSkill('${w.id}','${k}',this.checked)"><span>${esc(k)}</span></label>`).join("")}</div>`}
+function skillOK(id,job){let w=person(id);if(!w)return false;let k=state.skillOverrides[id+"|"+job];return k===undefined?(w.skills.includes(job)||(w.support||[]).includes(job)):k}
+let sendDate=null,sendN=Number((function(){try{return localStorage.getItem('sendN')}catch(e){return null}})())||2;
+function nextWork(n,from){const d=new Date((from||today())+'T00:00:00Z');let c=0;for(let g=0;c<n&&g<400;g++){d.setUTCDate(d.getUTCDate()+1);if(isWork(d.toISOString().slice(0,10)))c++}return d.toISOString().slice(0,10)}
+function leaveOn(k){return isWork(k)?state.leave.filter(x=>x.status!=='Từ chối'&&x.from<=k&&k<=x.to):[]}
+function wdName(k){return new Date(k+'T00:00:00').toLocaleDateString('vi-VN',{weekday:'long'})}
+function relDay(d){const n=Math.round((new Date(d+'T00:00:00Z')-new Date(today()+'T00:00:00Z'))/864e5);return n===1?' (ngày mai)':n===2?' (ngày kia)':''}
+function fmtAt(t){if(!t)return "—";const d=new Date(t);return d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+" "+d.toLocaleDateString("vi-VN")}
+function fmtDate(d){if(!d)return "";return new Date(d+"T00:00:00").toLocaleDateString("vi-VN")}
+function options(arr,selected){return arr.map(x=>`<option value="${esc(x)}" ${x===selected?"selected":""}>${esc(x)}</option>`).join("")}
+function pageHeader(title,desc,action=""){return action?`<div class="sectionhead" style="justify-content:flex-end">${action}</div>`:""}
+function render(){
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ const root=document.getElementById("app");
+ root.innerHTML=({overview,assign,staff,attendance,leave,report})[page]();
+}
+function overview(){
+const d=today(),pl=plan(d),joined=state.joined[d]||[],out=state.outToday[d]||[],base=workers.filter(w=>!w.extra);
+const inbound=joined.map(id=>person(id)).filter(w=>w&&!absentReason(w.id,d));
+const total=pl.rows.filter(r=>r.id).length+(LID()&&!absentReason(LID(),d)?1:0)+workers.filter(w=>w.id!==LID()&&(!w.extra||joined.includes(w.id))&&absentReason(w.id,d)==='HB').length;
+const off=base.filter(w=>offReason(w.id,d)).length;
+const ots=state.ot.filter(x=>x.date===d).reduce((a,x)=>a+Number(x.hours||0),0);
+const nRe=pl.rows.filter(r=>r.p.job==='Recheck'&&r.id).length,nLine=pl.rows.filter(r=>(r.p.job==='Đo Auto'||r.p.job==='Parking')&&r.id).length;
+const areaOf=w=>esc(String(w.area||'').replace(/^Từ khu vực khác:?\s*/,'')||'khu vực khác');
+return `
+<div class="grid">
+<div class="card"><div class="muted">Người làm việc hôm nay</div><div class="metric">${total}</div><span class="muted">Tính theo bảng phân công</span></div>
+<div class="card"><div class="muted">Nghỉ hôm nay</div><div class="metric">${off}</div><span class="muted">Theo chấm công / đơn nghỉ đã duyệt</span></div>
+
+
+<div class="card"><div class="muted">Giờ tăng ca hôm nay</div><div class="metric">${ots}h</div><span class="muted">Đã ghi nhận</span></div>
+</div>
+<div class="card"><h3>Hỗ trợ khu vực khác</h3>
+<div class="person"><span>Mình sang nơi khác</span><b>${out.length?out.map(o=>esc(o.id)+' → '+esc(o.area||'khu vực khác')).join(', '):'—'}</b></div>
+<div class="person"><span>Sang hỗ trợ mình</span><b>${inbound.length?inbound.map(w=>esc(w.id)+' ('+areaOf(w)+')').join(', '):'—'}</b></div></div>
+<div class="two"><div class="card"><h3>Khu vực Recheck</h3><div class="metric">${nRe}</div><div class="muted">Công nhân Recheck hôm nay</div><div class="bar" style="margin-top:10px"><span style="width:${Math.min(100,nRe/4*100)}%"></span></div></div><div class="card"><h3>Khu vực Line</h3><div class="metric">${nLine}</div><div class="muted">Đo Auto · Parking</div><div class="bar" style="margin-top:10px"><span style="width:${Math.min(100,nLine/2*100)}%"></span></div></div></div>
+<div class="card"><h3>Việc cần xử lý</h3><div class="person"><span>Phân công hôm nay</span><button class="small" onclick="go('assign')">Mở phân công</button></div><div class="person"><span>Chấm công tháng</span><button class="small secondary" onclick="go('attendance')">Mở chấm công</button></div><div class="person"><span>Đơn nghỉ phép</span><button class="small secondary" onclick="go('leave')">Xem đơn nghỉ</button></div></div>
+${dayNote(d)}<div class="notice">Số liệu tính theo ngày hôm nay. Ngày chưa chấm công thì mọi người coi như đi làm.</div>`}
+function assign(){const date=state.assignDate||today();return `${pageHeader('Phân công công việc','Bảng vị trí xoay vòng, việc phụ và việc khác trong ngày.','')}${planCard(date)}`}
+function staff(){
+ return `${pageHeader("Nhân viên & Skill","Đạt / Chưa đạt. Có thể chỉnh Skill theo từng mã nhân viên.")}
+ <div class="card"><h3>Thêm nhân viên</h3><div class="formrow"><div class="field"><label>Mã nhân viên</label><input id="nwId" placeholder="Ví dụ: 2001"></div><div class="field"><label>Loại</label><select id="nwKind"><option value="own">Nhân viên của mình (công nhân)</option><option value="other">Từ khu vực khác sang hỗ trợ</option></select></div></div><div class="field"><label>Tên (không bắt buộc)</label><input id="nwName" placeholder="Ví dụ: Nguyễn Văn A"></div><div class="field"><label>Chức vụ (Skill tương ứng tự tích)</label><select id="nwRole"><option>Công nhân</option><option>Supporter</option><option>Sub Leader</option><option>Leader</option></select></div><div class="field"><label>Khu vực gốc (nếu từ khu vực khác)</label><input id="nwFrom" placeholder="Ví dụ: Cutting"></div><div class="muted" style="margin-bottom:10px">Sau khi thêm, người này hiện đủ danh sách Skill (chưa tích). Bạn tích Skill họ có ở bên dưới.</div><button onclick="addWorker()">Thêm nhân viên</button></div>
+ 
+ ${workers.map(w=>`<div class="card"><div class="sectionhead" style="margin-top:0"><div><h3 style="margin:0">${esc(w.id)}${w.name?" · "+esc(w.name):""} · ${esc(w.role)}</h3><div class="muted">${w.area}</div></div><span class="pill">${skillList(w).filter(k=>skillOK(w.id,k)).length} Skill</span><button class="danger small" onclick="delWorker('${w.id}')">Xóa</button></div>
+ <div class="formrow" style="margin-bottom:10px"><div class="field" style="margin:0"><label>Tên</label><input value="${esc(w.name||'')}" placeholder="Nhập tên" onchange="setName('${w.id}',this.value)"></div><div class="field" style="margin:0"><label>Chức vụ</label><select onchange="setRole('${w.id}',this.value)">${options(['Công nhân','Supporter','Sub Leader','Leader'],w.role)}</select></div></div><div class="muted" style="margin-bottom:8px">Skill chính</div><div class="checkgrid">${(skillList(w).length?skillList(w):["Chưa khai báo Skill"]).map(k=>`<label class="check"><input type="checkbox" ${skillOK(w.id,k)?"checked":""} ${skillList(w).length?"":"disabled"} onchange="setSkill('${w.id}','${k}',this.checked)"><span>${esc(k)}</span></label>`).join("")}</div>
+ ${supportBox(w)}
+ </div>`).join("")}`;
+}
+const WORKST=['Đi làm','HB','HA','Nửa ngày'];
+function sheetWorkers(d){return workers.filter(w=>!w.extra||(state.joined[d]||[]).includes(w.id))}
+function dayAtt(id,d){return state.attendance.find(x=>x.id===id&&x.date===d)}
+function dayOT(id,d){return state.ot.filter(x=>x.id===id&&x.date===d).reduce((a,x)=>a+Number(x.hours||0),0)}
+function attHours(t){return t==='FD'?0:(t==='HB'||t==='HA')?4:8}
+function setAtt(id,d,t){state.attendance=state.attendance.filter(a=>!(a.id===id&&a.date===d));state.attendance.push({date:d,id,status:t,hours:attHours(t)});if(!WORKST.includes(t))state.ot=state.ot.filter(x=>!(x.id===id&&x.date===d));save();render()}
+function setOT(id,d,h){(state.otDraft[d]=state.otDraft[d]||{})[id]=Number(h)||0;save()}
+function confirmDay(){const d=state.assignDate||today();sheetWorkers(d).forEach(w=>{if(!dayAtt(w.id,d))state.attendance.push({date:d,id:w.id,status:'Đi làm',hours:8})});save();render()}
+function inOT(id,d){const v=(state.otDraft[d]||{})[id];return v!==undefined?v:dayOT(id,d)}
+function saveOT(){const d=state.assignDate||today(),dr=state.otDraft[d]||{};Object.keys(dr).forEach(id=>{state.ot=state.ot.filter(x=>!(x.id===id&&x.date===d));if(dr[id]>0)state.ot.push({id,date:d,start:'',end:'',hours:dr[id],note:''})});delete state.otDraft[d];state.otSaved[d]=new Date().toTimeString().slice(0,5);save();toast('Đã lưu chấm công '+fmtDate(d));render()}
+function fillOT(){const d=state.assignDate||today(),h=Number(document.getElementById('otAll').value);if(!(h>=0))return toast('Nhập số giờ OT');sheetWorkers(d).forEach(w=>{if(WORKST.includes(stOf(w.id,d)))setOT(w.id,d,h)});render()}
+function stOf(id,d){if(!isWork(d))return 'Nghỉ chung';const l=[...state.leave].reverse().find(x=>x.id===id&&x.status!=='Từ chối'&&x.from<=d&&d<=x.to);if(l)return ['FD','HB','HA'].includes(l.type)?l.type:'FD';const a=dayAtt(id,d);return a?a.status:'Đi làm'}
+function openZalo(){const a=document.createElement('a');a.href='zalo://';a.click()}
+function showImg(u){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#000c;z-index:99;overflow:auto;padding:14px;text-align:center';o.innerHTML='<div style="color:#fff;margin-bottom:8px">Nhấn giữ ảnh để copy, rồi mở Zalo dán vào</div><img src="'+u+'" style="max-width:100%;background:#fff"><div style="margin-top:10px"><button onclick="openZalo()">Mở Zalo</button> <button class="secondary" onclick="this.closest(\'div[style]\').parentNode.remove()">Đóng</button></div>';document.body.appendChild(o)}
+function snap(id){const el=document.getElementById(id);if(!window.html2canvas)return toast('Chưa tải được công cụ chụp ảnh. Kiểm tra mạng rồi thử lại.');const b=document.createElement('div');b.style.cssText='position:fixed;left:-9999px;top:0;background:#fff;padding:12px;width:max-content;font:14px sans-serif';b.innerHTML=el.innerHTML;document.body.appendChild(b);html2canvas(b,{scale:2,backgroundColor:'#fff'}).then(c=>{b.remove();const d=c.toDataURL('image/png');const mh=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.copyImage;if(mh){mh.postMessage(d);return}c.toBlob(async bl=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':bl})]);openZalo()}catch(e){showImg(d)}})}).catch(()=>{b.remove();toast('Không chụp được ảnh.')})}
+function attendance(){
+const d=state.assignDate||today(),list=sheetWorkers(d),tt=w=>{const t=stOf(w.id,d);return t==='Nửa ngày'?'HB':t};
+return `${pageHeader('Chấm công','Công lấy tự động từ Nghỉ phép. Ở đây chỉ nhập giờ tăng ca.','<button onclick="snap(&#39;capAtt&#39;)">Gửi chấm công</button>')}
+<div class="card"><div class="field"><label>Ngày chấm công</label><input type="date" value="${d}" onchange="state.assignDate=this.value;save();render()"></div>
+${dayNote(d)}<div class="muted" style="margin-bottom:8px">FD = nghỉ cả ngày · HB = nghỉ nửa buổi sáng · HA = nghỉ nửa buổi chiều</div>
+<div class="tablewrap"><table class="xl sm"><thead><tr><th class="s1">Mã</th><th>OT (giờ)</th><th>Thời gian công việc khác</th></tr></thead><tbody>${list.map(w=>{const t=tt(w),off=!WORKST.includes(t);return `<tr class="${off?'off':''}"><td class="s1"><b>${esc(w.id)}</b>${nm(w.id)}${t==='Đi làm'?'':` <span class="pill ${off?'bad':'warn'}">${t}</span>`}</td><td><input type="number" min="0" max="12" step=".5" inputmode="decimal" value="${inOT(w.id,d)||''}" placeholder="0" ${off?'disabled':''} onchange="setOT('${w.id}','${d}',this.value)"></td><td><input type="text" style="width:170px;padding:7px;border:1px solid #d7e1da;border-radius:8px;font-size:14px" placeholder="Ghi tay chữ / số" value="${esc(owOf(w.id,d))}" onchange="setOW('${w.id}','${d}',this.value)"></td></tr>`}).join('')}</tbody></table></div>
+<div class="formrow" style="margin-top:12px"><div class="field"><label>OT cho tất cả người đi làm (giờ)</label><input id="otAll" type="number" min="0" max="12" step=".5" inputmode="decimal" placeholder="Ví dụ: 2"></div><div class="field"><label>&nbsp;</label><button onclick="fillOT()">Điền OT cho tất cả</button></div></div><div class="actions"><button onclick="saveOT()">Lưu chấm công</button><span class="muted">${state.otSaved[d]?'Đã lưu lúc '+state.otSaved[d]:'Chưa lưu'}${Object.keys(state.otDraft[d]||{}).length?' · có thay đổi chưa lưu':''}</span></div></div>
+<div id="capAtt" style="display:none"><h3>Chấm công ${fmtDate(d)}</h3><table style="border-collapse:collapse;font-size:14px"><tr><th style="border:1px solid #999;padding:6px 12px">Mã</th><th style="border:1px solid #999;padding:6px 12px">OT (giờ)</th><th style="border:1px solid #999;padding:6px 12px">Thời gian công việc khác</th></tr>${list.map(w=>`<tr><td style="border:1px solid #999;padding:6px 12px">${esc(lab(w.id))}${tt(w)==='Đi làm'?'':' ('+tt(w)+')'}</td><td style="border:1px solid #999;padding:6px 12px">${dayOT(w.id,d)||''}</td><td style="border:1px solid #999;padding:6px 12px">${esc(owOf(w.id,d))}</td></tr>`).join('')}</table></div>`}
+function ot(){
+ let m=state.month||monthNow(), rows=state.ot.filter(x=>x.date.startsWith(m));
+ return `${pageHeader("Tăng ca","Ghi nhận giờ bắt đầu, kết thúc và tổng giờ tăng ca.",'<button class="secondary" onclick="exportCSV(\'ot\')">Xuất CSV</button>')}
+ <div class="card"><div class="formrow"><div class="field"><label>Nhân viên</label><select id="otId">${idOpts(workers.map(w=>w.id))}</select></div><div class="field"><label>Ngày tăng ca</label><input id="otDate" type="date" value="${today()}"></div></div>
+ <div class="formrow"><div class="field"><label>Giờ bắt đầu</label><input id="otStart" type="time" value="17:00"></div><div class="field"><label>Giờ kết thúc</label><input id="otEnd" type="time" value="19:00"></div></div><div class="field"><label>Ghi chú</label><input id="otNote" placeholder="OT ngày thường, ngày nghỉ..."></div><button onclick="addOT()">Lưu tăng ca</button></div>
+ <div class="card"><h3>Tổng hợp tăng ca tháng ${m}</h3>${summaryTable(rows,"ot")}</div><div class="card"><h3>Lịch sử tăng ca</h3>${rows.length?tableRows(rows,"ot"):'<div class="empty">Chưa có dữ liệu tăng ca.</div>'}</div>`;
+}
+function addDayType(t){const v=document.getElementById('dayOffDate').value;if(!v)return toast('Chọn ngày');t==='work'?toggleDayWork(v,true):toggleDayOff(v,true)}
+function delDayOff(k){delete state.dayOff[k];delete state.dayWork[k];save();render()}
+function leave(){
+const m=state.month||monthNow(),rows=state.leave.filter(x=>x.from.startsWith(m)||x.to.startsWith(m)),tn={FD:'FD · nghỉ cả ngày',HB:'HB · nghỉ nửa buổi sáng',HA:'HA · nghỉ nửa buổi chiều'},ty=x=>tn[x.type]||x.type;
+const td='border:1px solid #999;padding:6px 10px';const baseD=sendDate||today(),sds=Array.from({length:sendN},(_,i)=>nextWork(i+1,baseD));
+return `${pageHeader('Nghỉ phép','Đăng ký xong, Chấm công và Phân công tự lấy dữ liệu ngay.','')}<div class="card"><h3>Ngày nghỉ công ty &amp; ngày nghỉ đi làm</h3><div class="muted" style="margin-bottom:8px">Chủ nhật mặc định nghỉ. Cả hai loại dưới đây đều không tính xoay vòng mặc định và được đồng bộ với Phân công, Chấm công, Thống kê.</div><div class="field"><input type="date" id="dayOffDate" value="${today()}"></div><div class="actions" style="margin-bottom:8px"><button class="secondary" onclick="addDayType('off')">Thêm ngày nghỉ công ty</button><button class="secondary" onclick="addDayType('work')">Thêm ngày nghỉ đi làm</button></div>${Object.keys(state.dayOff).concat(Object.keys(state.dayWork)).sort().map(k=>`<div class="person"><span>${fmtDate(k)} <span class="pill ${state.dayWork[k]?'blue':'bad'}">${state.dayWork[k]?'Nghỉ đi làm':'Nghỉ công ty'}</span></span><button class="danger small" onclick="delDayOff('${k}')">Xóa</button></div>`).join('')}</div>
+<div class="card"><h3>Đăng ký nghỉ</h3><div class="formrow"><div class="field"><label>Nhân viên</label><select id="leaveId">${idOpts(workers.map(w=>w.id))}</select></div><div class="field"><label>Loại nghỉ</label><select id="leaveType"><option value="FD">FD · nghỉ cả ngày</option><option value="HB">HB · nghỉ nửa buổi sáng</option><option value="HA">HA · nghỉ nửa buổi chiều</option></select></div></div><div class="field"><label>Ngày nghỉ (chọn 1 ngày; nghỉ nhiều ngày thì đăng ký thêm lần nữa)</label><input type="date" id="leaveFrom" value="${today()}"></div><div class="field"><label>Lý do</label><input id="leaveReason" placeholder="Nhập lý do nghỉ"></div><button onclick="addLeave()">Đăng ký nghỉ</button></div>
+<div class="card"><div class="sectionhead" style="margin-top:0"><h3 style="margin:0">Danh sách nghỉ tháng ${m}</h3><button onclick="snap(&#39;capLeave&#39;)">Gửi Leader duyệt</button></div><div style="background:#f3f8f5;border:1px solid #d7e1da;border-radius:12px;padding:10px 12px;margin-bottom:12px"><div class="muted" style="margin-bottom:6px">Nút <b>Gửi Leader duyệt</b> gửi bảng đăng ký nghỉ của <b>${sendN} ngày làm việc liền kề sau ngày chọn</b> (bỏ qua Chủ nhật và ngày nghỉ công ty).</div><div class="field" style="margin-bottom:6px"><label>Ngày chọn (gửi các ngày làm việc liền sau ngày này)</label><input type="date" value="${baseD}" onchange="sendDate=this.value||null;render()"></div><div class="field" style="margin-bottom:6px"><label>Số ngày gửi Leader</label><select onchange="sendN=Number(this.value);try{localStorage.setItem('sendN',sendN)}catch(e){}render()">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===sendN?' selected':''}>${n} ngày</option>`).join('')}</select></div>${sds.map(d=>`<div style="margin-bottom:4px"><b>${wdName(d)} ${fmtDate(d)}${relDay(d)}</b>: ${leaveOn(d).length?leaveOn(d).map(x=>`<span class="pill ${x.type==='FD'?'bad':'warn'}">${esc(x.id)} · ${esc(x.type)}</span>`).join(' '):'<span class="muted">chưa có ai đăng ký nghỉ</span>'}</div>`).join('')}${sendDate?'<button class="small secondary" style="margin-top:6px" onclick="sendDate=null;render()">Về hôm nay</button>':''}</div><div class="field"><label>Chọn tháng xem</label><input type="month" value="${m}" onchange="if(this.value){state.month=this.value;save();render()}"></div>${rows.length?`<div class="tablewrap"><table><thead><tr><th>Mã</th><th>Ngày nghỉ</th><th>Đăng ký lúc</th><th>Loại</th><th>Lý do</th><th>Trạng thái</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.id)}</b>${nm(x.id)}</td><td>${fmtDate(x.from)}${x.to&&x.to!==x.from?' – '+fmtDate(x.to):''}</td><td>${fmtAt(x.at)}</td><td>${esc(ty(x))}</td><td>${esc(x.reason)}</td><td><span class="pill ${x.status==='Đã duyệt'?'good':x.status==='Từ chối'?'bad':'warn'}">${x.status}</span></td><td><button class="small" onclick="approveLeave(${state.leave.indexOf(x)},'Đã duyệt')">Duyệt</button> <button class="danger small" onclick="approveLeave(${state.leave.indexOf(x)},'Từ chối')">Từ chối</button> <button class="danger small" onclick="delItem('leave',${state.leave.indexOf(x)})">Xóa</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Tháng '+m+' chưa có đăng ký nghỉ.</div>'}</div>
+<div id="capLeave" style="display:none">${sds.map(d=>{const rr=leaveOn(d);return `<div style="margin-bottom:12px"><h3>Đăng ký nghỉ ${wdName(d)} ${fmtDate(d)}${relDay(d)}</h3>${rr.length?`<table style="border-collapse:collapse;font-size:14px"><tr><th style="${td}">Mã</th><th style="${td}">Loại</th><th style="${td}">Thời gian đăng ký</th><th style="${td}">Lý do</th><th style="${td}">Trạng thái</th></tr>${rr.map(x=>`<tr><td style="${td}">${esc(x.id)}</td><td style="${td}">${esc(tn[x.type]||x.type)}</td><td style="${td}">${fmtAt(x.at)}</td><td style="${td}">${esc(x.reason)}</td><td style="${td}">${esc(x.status)}</td></tr>`).join('')}</table>`:'<div>Không có ai đăng ký nghỉ.</div>'}</div>`}).join('')}</div>
+`}
+function mDays(m){const r=[];for(let d=new Date(m+'-01T00:00:00Z');d.toISOString().slice(0,7)===m&&d.toISOString().slice(0,10)<=today();d.setUTCDate(d.getUTCDate()+1)){const k=d.toISOString().slice(0,10);if(isWork(k))r.push(k)}return r}
+function report(){
+const m=state.month||monthNow(),ots=state.ot.filter(x=>x.date.startsWith(m)),days=mDays(m),lv=state.leave.filter(x=>x.from.startsWith(m)&&x.status!=='Từ chối'),wd=days.filter(k=>state.dayWork[k]);
+const AC=auxCount(m),T3=workers.map(w=>({id:w.id,h:ots.filter(x=>x.id===w.id).reduce((a,x)=>a+Number(x.hours),0)})).filter(x=>x.h>0).sort((a,b)=>b.h-a.h).slice(0,3),dw=id=>days.reduce((a,k)=>{const t=stOf(id,k);return a+(t==='FD'?0:(t==='HB'||t==='HA')?.5:1)},0);
+return `${pageHeader('Thống kê tháng','Ngày công lấy từ Nghỉ phép, giờ tăng ca lấy từ Chấm công.','')}
+<div class="card"><div class="field"><label>Chọn tháng báo cáo</label><input type="month" value="${m}" onchange="state.month=this.value;save();render()"></div><div class="grid"><div><div class="muted">Tổng giờ OT</div><div class="metric">${ots.reduce((a,x)=>a+Number(x.hours),0)}h</div></div><div><div class="muted">Ngày nghỉ đi làm</div><div class="metric">${wd.length}</div></div></div></div>
+<div class="card"><h3>Top 3 OT cao nhất</h3>${T3.length?T3.map((x,i)=>`<div class="person"><span><b>${i+1}.</b> <b>${esc(x.id)}</b>${nm(x.id)}</span><b>${x.h}h</b></div>`).join(''):'<div class="empty">Chưa có giờ OT trong tháng này.</div>'}</div>
+<div class="card"><h3>Thống kê theo nhân viên</h3><div class="tablewrap"><table><thead><tr><th>Mã</th><th>Ngày nghỉ</th><th>OT (giờ)</th>${auxiliary.map(j=>`<th>${esc(j)}</th>`).join('')}</tr></thead><tbody>${workers.map(w=>{const h=dw(w.id),o=ots.filter(x=>x.id===w.id).reduce((a,x)=>a+Number(x.hours),0),c=AC[w.id]||{};return `<tr><td><b>${esc(w.id)}</b>${nm(w.id)}</td><td>${days.length-h}</td><td>${o}</td>${auxiliary.map(j=>`<td>${c[j]||0}</td>`).join('')}</tr>`}).join('')}</tbody></table></div><div class="muted">Ngày nghỉ: HB/HA tính 0,5 ngày, FD tính 1 ngày. Các cột việc phụ là số lần được giao việc đó trong tháng.</div></div>`}
+function auxCount(m){const r={};Object.keys(state.auxPos||{}).filter(d=>d.startsWith(m)&&isWork(d)).forEach(d=>{const O=orderedRows(plan(d)),a=state.auxPos[d]||{};Object.keys(a).forEach(k=>{const row=O[Math.min(Number(k),O.length-1)];if(!row||!row.id)return;(a[k]||[]).forEach(j=>{(r[row.id]=r[row.id]||{})[j]=(r[row.id][j]||0)+1})})});return r}
+
+function summaryTable(rows,type){
+ if(!rows.length)return '<div class="empty">Chưa có dữ liệu trong tháng này.</div>';
+ return `<div class="tablewrap"><table><thead><tr><th>Mã nhân viên</th><th>${type==="ot"?"Số giờ OT":"Ngày công"}</th></tr></thead><tbody>${workers.map(w=>{let n=type==="ot"?rows.filter(x=>x.id===w.id).reduce((a,x)=>a+Number(x.hours),0):rows.filter(x=>x.id===w.id&&WORKST.includes(x.status)).reduce((a,x)=>a+Number(x.hours||0),0)/8;return `<tr><td>${esc(lab(w.id))}</td><td><b>${n}</b>${type==="ot"?"h":" ngày"}</td></tr>`}).join("")}</tbody></table></div>`;
+}
+function tableRows(rows,type){return `<div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Mã</th><th>${type==="attendance"?"Trạng thái":type==="ot"?"Khung giờ":"Thông tin"}</th><th>${type==="attendance"?"Giờ công":type==="ot"?"Giờ OT":"Chi tiết"}</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${x.id}</td><td>${esc(type==="attendance"?x.status:type==="ot"?(x.start?x.start+"–"+x.end:"theo giờ"):x.type)}</td><td>${type==="attendance"?x.hours+"h":type==="ot"?x.hours+"h":esc(x.reason)}</td><td><button class="danger small" onclick="delItem('${type}',${state[type].indexOf(x)})">Xóa</button></td></tr>`).join("")}</tbody></table></div>`}
+function go(p){page=p;render();window.scrollTo(0,0)}
+function addAssignment(){let date=document.getElementById("assignDate").value,id=document.getElementById("assignee").value,job=document.getElementById("job").value,note=document.getElementById("assignNote").value;if(!skillOK(id,job)){toast("Cảnh báo: mã "+id+" chưa có Skill Đạt cho "+job+". Hãy kiểm tra Skill trước khi phân công.");return}state.assignments.push({date,id,job,note});save();render()}
+function addAux(){let name=document.getElementById("auxName").value.trim();if(!name)return toast("Nhập tên công việc phụ");let date=document.getElementById("assignDate").value;state.assignments.push({date,id:document.getElementById("auxWho").value,job:name,note:document.getElementById("auxNote").value,manual:true});save();render()}
+const FX={"Sub Line":["Sub Leader",0],"Sub Recheck":["Sub Leader",1],"Support Line":["Supporter",0],"Support Recheck":["Supporter",1]};
+function fixedOf(j){const[r,i]=FX[j],L=workers.filter(w=>w.role===r&&!w.extra);return L[i]?L[i].id:undefined}
+const POS=[
+{job:'Sub Line',area:'Line',get fixed(){return fixedOf('Sub Line')},must:true},
+{job:'Sub Recheck',area:'Recheck',get fixed(){return fixedOf('Sub Recheck')},must:true},
+{job:'Support Line',area:'Line',get fixed(){return fixedOf('Support Line')},must:true},
+{job:'Support Recheck',area:'Recheck',get fixed(){return fixedOf('Support Recheck')},must:true},
+{job:'Đo Auto',area:'Line',must:true},
+{job:'Parking',area:'Line',must:true}];
+function dayNum(d){return Math.floor(Date.parse(d+'T00:00:00Z')/86400000)}
+function outArea(id,date){const o=(state.outToday[date]||[]).find(x=>x.id===id&&!x.half);return o?(o.area||'khu vực khác'):''}
+function outHalf(id,date){return (state.outToday[date]||[]).find(x=>x.id===id&&x.half)||null}
+function hf(id,d){const t=stOf(id,d);if(t==='HB'||t==='Nửa ngày')return 'HB';if(t==='HA')return 'HA';const o=outHalf(id,d);return o?o.half:''}
+function absentReason(id,date){const r=offReason(id,date);if(r)return r;const o=outArea(id,date);if(o)return 'Sang '+o;const oh=outHalf(id,date);if(oh){const ar=oh.area||'khu vực khác';if(oh.half==='HB')return 'Sang '+ar+' (sáng)';return AFT===date?'Sang '+ar+' (chiều)':''}const t=stOf(id,date);if(t==='HA'&&AFT===date)return 'HA';return ['HB','Nửa ngày'].includes(t)?'HB':''}
+let AFT=null;
+function aftPlan(date){AFT=date;try{return planCalc(date,false)}finally{AFT=null}}
+function aftDiff(date){const A=planCalc(date,false),B=aftPlan(date),mj={},aj={};A.rows.forEach(r=>{if(r.id)mj[r.id]=r.p.job});B.rows.forEach(r=>{if(r.id)aj[r.id]=r.p.job});const pos={},per={};
+const cd={};POS.forEach(p=>{const a=A.rows.find(r=>r.p.job===p.job),b=B.rows.find(r=>r.p.job===p.job);if((a&&a.id)!==(b&&b.id)){pos[p.job]=(b&&b.id)||'';if(b&&b.sub&&b.cands)cd[p.job]=b.cands}});
+Object.keys(mj).forEach(id=>{if(aj[id]&&aj[id]!==mj[id])per[id]=aj[id]});return {pos,per,cd,mj}}
+function haTag(id,r,date,D){let t='';if(hf(id,date)==='HA'){const oh=outHalf(id,date);t+=`<div><span class="pill warn">${oh?'HA · chiều sang '+esc(oh.area||'khu vực khác'):'HA · nghỉ chiều'}</span></div>`}
+if(POS.some(x=>x.job===r.p.job)&&D.pos[r.p.job]!==undefined){const v=D.pos[r.p.job],cs=(D.cd||{})[r.p.job]||[],mj=D.mj||{};
+if(!v)t+='<div><span class="pill bad">Chiều: THIẾU người thay (không ai đủ Skill)</span></div>';
+else if(cs.length>1)t+=`<div><span class="pill blue">Chiều thay:</span> <select style="padding:6px;border:1px solid #d7e1da;border-radius:8px" onchange="setSubPickPM('${r.p.job}',this.value)">${cs.map(c=>`<option value="${esc(c)}" ${c===v?'selected':''}>${esc(c)}${c!==v&&mj[c]?' · đang '+esc(mj[c]):''}</option>`).join('')}</select><div class="muted">Leader chọn người thay buổi chiều</div></div>`;
+else t+=`<div><span class="pill blue">Chiều: ${esc(v)} thay</span></div>`}
+if(D.per[id])t+=`<div><span class="pill blue">Chiều: chuyển sang ${esc(D.per[id])}</span></div>`;return t}
+function offReason(id,date){const t=stOf(id,date);return WORKST.includes(t)?'':t}
+function isEx(id){const w=person(id);return !!(w&&w.extra)}
+function isSun(k){return new Date(k+'T00:00:00Z').getUTCDay()===0}
+function isOffDay(k){return isSun(k)||!!state.dayOff[k]}
+function isWork(k){return !!state.dayWork[k]||!isOffDay(k)}
+function isRot(k){return !state.dayWork[k]&&!isOffDay(k)}
+function toggleDayOff(k,on){if(on){state.dayOff[k]=true;delete state.dayWork[k]}else delete state.dayOff[k];save();render()}
+function toggleDayWork(k,on){if(on){state.dayWork[k]=true;delete state.dayOff[k]}else delete state.dayWork[k];save();render()}
+function dayNote(d){if(state.dayWork[d])return '<div class="notice" style="background:#edf4ff;border-color:#c9dcf7;color:#285b9a">Ngày nghỉ đi làm: mọi người đi làm, vẫn phân công và chấm công OT. Ngày này không tính vào xoay vòng mặc định.</div>';if(!isWork(d))return '<div class="notice">Ngày nghỉ làm: không phân công, không chấm công, không tính xoay vòng.</div>';return ''}
+function dayTypeBox(d){const sun=isSun(d),off=isOffDay(d)&&!state.dayWork[d],wk=!!state.dayWork[d];
+return `<div style="margin-bottom:12px"><div class="muted" style="margin-bottom:6px">Loại ngày ${fmtDate(d)}${sun?' (Chủ nhật)':''}. Hai lựa chọn này không làm thay đổi xoay vòng mặc định.</div><div class="checkgrid"><label class="check"><input type="checkbox" ${off?'checked':''} ${sun&&!wk?'disabled':''} onchange="toggleDayOff('${d}',this.checked)"><span><b>Ngày nghỉ làm</b></span></label><label class="check"><input type="checkbox" ${wk?'checked':''} onchange="toggleDayWork('${d}',this.checked)"><span><b>Ngày nghỉ đi làm</b></span></label></div></div>`}
+function lastMap(D){const def=state.rotDef||{date:'2026-11-01',order:[]},ws=workers.filter(w=>isWorker(w)&&!w.extra).map(w=>w.id),O=def.order.filter(i=>ws.includes(i)).concat(ws.filter(i=>!def.order.includes(i))),last={};O.forEach((id,i)=>last[id]=i<2?0:i-1000);
+if(D<=def.date)return last;let t=0;
+for(const d=new Date(def.date+'T00:00:00Z');;){d.setUTCDate(d.getUTCDate()+1);const k=d.toISOString().slice(0,10);if(k>=D)break;if(!isRot(k))continue;t++;let L;const sv=state.days[k];
+if(sv&&!staleDay(k))L=sv.lay.filter(r=>r.job==='Đo Auto'||r.job==='Parking').map(r=>r.id).filter(Boolean);
+else{const pr=O.filter(id=>!absentReason(id,k)&&(skillOK(id,'Đo Auto')||skillOK(id,'Parking')));L=pr.filter(id=>!skillOK(id,'Recheck'));pr.filter(id=>skillOK(id,'Recheck')).sort((a,b)=>last[a]-last[b]).slice(0,Math.max(0,2-L.length)).forEach(id=>L.push(id))}
+L.forEach(id=>last[id]=t)}
+return last}
+function planCalc(date,noExtra){
+const holder={},used=new Set(),sub={},reason={},cand={},isAb=id=>!!absentReason(id,date),joined=noExtra?[]:(state.joined[date]||[]);
+const pool=workers.filter(w=>isWorker(w)&&(!w.extra||joined.includes(w.id))&&!isAb(w.id)).map(w=>w.id).sort();
+const last=lastMap(date),rot=pool.slice();
+const pick=(job,rk)=>{let best,br=1e9;rot.forEach(id=>{if(used.has(id)||!skillOK(id,job))return;const r=rk(id);if(r<br){best=id;br=r}});return best};
+POS.forEach((p,i)=>{if(p.fixed&&!isAb(p.fixed)){holder[i]=p.fixed;used.add(p.fixed)}});
+let vacant=[];POS.forEach((p,i)=>{if(p.fixed&&holder[i]===undefined)vacant.push(i)});
+for(let g=0;vacant.length&&g<12;g++){const i=vacant.shift(),job=POS[i].job;
+const cl=rot.filter(id=>!used.has(id)&&skillOK(id,job)),sw=POS.map((q,m)=>m).filter(m=>m!==i&&POS[m].fixed&&holder[m]===POS[m].fixed&&skillOK(POS[m].fixed,job));cand[i]=cl.concat(sw.map(m=>holder[m]));const pk=((AFT===date?state.subPickPM:state.subPick)[date]||{})[job];
+const sm=sw.find(m=>holder[m]===pk);if(sm!==undefined&&!cl.includes(pk)){holder[i]=pk;delete holder[sm];sub[i]=1;reason[i]=absentReason(POS[i].fixed,date);vacant.push(sm);continue}
+const c=cl.includes(pk)?pk:pick(job,id=>isEx(id)?0:1);
+if(c){holder[i]=c;used.add(c);sub[i]=1;reason[i]=absentReason(POS[i].fixed,date);continue}
+const cands=POS.map((q,m)=>m).filter(m=>m!==i&&POS[m].fixed&&holder[m]===POS[m].fixed&&skillOK(POS[m].fixed,job));
+let j=cands.find(m=>rot.some(id=>!used.has(id)&&skillOK(id,POS[m].job)));if(j===undefined)j=cands[0];
+if(j!==undefined){holder[i]=holder[j];delete holder[j];sub[i]=1;reason[i]=absentReason(POS[i].fixed,date);vacant.push(j)}}
+[true,false].forEach(must=>POS.forEach((p,i)=>{if(!p.fixed&&p.must===must&&holder[i]===undefined){const c=pick(p.job,p.job==='Recheck'?(id=>0):(id=>!skillOK(id,'Recheck')?-2e6:(isEx(id)?-1e6:(last[id]??-500))));if(c){holder[i]=c;used.add(c)}}}));
+const rows=POS.map((p,i)=>({p,id:holder[i],sub:!!sub[i],reason:reason[i]||'',cands:cand[i]}));
+rot.filter(id=>!used.has(id)&&skillOK(id,'Recheck')).forEach(id=>{used.add(id);rows.push({p:{job:'Recheck',area:'Recheck',must:false},id,sub:false,reason:''})});
+POS.forEach((p,i)=>{if(p.must&&rows[i].id===undefined){let k=rows.length-1;while(k>=6&&!(rows[k].id&&skillOK(rows[k].id,p.job)))k--;if(k>=6){rows[i].id=rows[k].id;rows[i].up=true;rows.splice(k,1)}}});
+if(!noExtra&&joined.length){const b=plan(date,true),bj={};b.rows.forEach(r=>{if(r.id)bj[r.id]=r.p.job});rows.forEach(r=>{if(r.id&&!isEx(r.id)&&r.p.job==='Recheck'&&bj[r.id]&&bj[r.id]!=='Recheck')r.pushed=bj[r.id]});const rc=rows.splice(6).sort((a,b)=>!!a.pushed-!!b.pushed);rows.push(...rc)}
+const base=POS.filter(p=>p.fixed).map(p=>p.fixed).concat(workers.filter(w=>isWorker(w)&&!w.extra).map(w=>w.id));
+return {rows,absent:base.filter(isAb).map(id=>({id,reason:absentReason(id,date)})),spare:pool.filter(id=>!used.has(id)),present:base.filter(id=>!isAb(id)).length+joined.filter(id=>person(id)&&!isAb(id)).length,total:base.length+joined.length}}
+function sig(){const o=state.skillOverrides||{};return Object.keys(o).sort().map(k=>k+'='+(o[k]?1:0)).join(',')+'|'+workers.map(w=>w.id+':'+w.role+':'+(w.skills||[]).join('/')).join(',')}
+function staleDay(d){const v=state.days[d];if(!v)return false;
+if(v.lay.some(y=>y.id&&!person(y.id)))return true;
+if(d>=today()){if(v.sig!==undefined){if(v.sig!==sig())return true}else if(v.lay.some(y=>y.id&&!skillOK(y.id,y.job)))return true}const ids=new Set(v.lay.map(y=>y.id).filter(Boolean)),fx=POS.filter(p=>p.fixed).map(p=>p.fixed);
+if([...ids].some(id=>absentReason(id,d)))return true;
+return workers.some(w=>!w.extra&&w.id!==LID()&&!absentReason(w.id,d)&&!ids.has(w.id)&&(fx.includes(w.id)||skillOK(w.id,'Recheck')))}
+function patchLay(date){const joined=(state.joined[date]||[]).filter(id=>person(id)&&!absentReason(id,date));
+let lay=state.days[date].lay.map(y=>({job:y.job,id:(y.id&&isEx(y.id)&&!joined.includes(y.id))?'':y.id})).filter(y=>y.job!=='Recheck'||y.id);
+joined.forEach(id=>{if(lay.some(y=>y.id===id))return;const v=lay.find(y=>!y.id&&POS.some(p=>p.job===y.job&&p.must)&&skillOK(id,y.job));if(v)v.id=id;else if(skillOK(id,'Recheck'))lay.push({job:'Recheck',id})});return lay}
+function plan(date,noExtra){const r=planCalc(date,noExtra);if(!noExtra&&state.days[date]&&!staleDay(date)){const lay=patchLay(date),au=r.rows;r.rows=POS.map((p,i)=>{const x=lay.find(y=>y.job===p.job),sb=!!(p.fixed&&x&&x.id&&x.id!==p.fixed&&absentReason(p.fixed,date));return {p,id:(x&&x.id)||undefined,sub:sb,reason:sb?absentReason(p.fixed,date):'',cands:sb?(au[i]||{}).cands:undefined,man:true}}).concat(lay.filter(y=>y.job==='Recheck').map(y=>({p:{job:'Recheck',area:'Recheck',must:false},id:y.id||undefined,sub:false,reason:'',man:true})))}return r}
+function toggleJoin(id,on){let d=state.assignDate||today();let a=(state.joined[d]||[]).filter(x=>x!==id);if(on)a.push(id);state.joined[d]=a;save();render()}
+function planCard(date){
+if(!isWork(date))return `<div class="card"><h3>Bảng phân công</h3><div class="field"><label>Ngày phân công</label><input type="date" id="assignDate" value="${date}" onchange="state.assignDate=this.value;save();render()"></div>${dayTypeBox(date)}${dayNote(date)}</div>`;
+let pl=plan(date),joined=state.joined[date]||[],ex=workers.filter(w=>w.extra),miss=pl.rows.filter(r=>!r.id&&r.p.must);
+let tr=pl.rows.map(r=>{let st=r.id?(r.sub?`<span class="pill warn">Thay ${r.p.fixed}${r.reason?' ('+esc(r.reason)+')':' (chuyển sang vị trí khác)'}</span>`:(r.p.fixed?'<span class="pill good">Cố định</span>':'<span class="pill blue">Xoay vòng</span>')):(r.p.must?'<span class="pill bad">THIẾU – không được thiếu</span>':'<span class="pill warn">Trống (Recheck được phép thiếu)</span>');return `<tr><td>${r.p.area}</td><td><b>${esc(r.p.job)}</b></td><td>${r.id?'<b>'+esc(r.id)+'</b>':'—'}</td><td>${st}</td></tr>`}).join('');
+return `<div class="card"><h3>Bảng phân công</h3><div class="formrow"><div class="field"><label>Ngày phân công</label><input type="date" id="assignDate" value="${date}" onchange="state.assignDate=this.value;save();render()"></div><div class="field"><label>Có mặt</label><div style="padding:10px 0"><b>${pl.present}/${pl.total}</b> người xếp vị trí <span class="muted">(gồm Leader)</span></div></div></div>${dayTypeBox(date)}${dayNote(date)}${miss.length?`<div class="notice" style="background:#fff0ef;border-color:#f3d4d1;color:#a52e29">⚠ Không có ai đủ Skill để thay cho: ${miss.map(r=>esc(r.p.job)).join(', ')}. Vị trí này không được thiếu, hệ thống không tự xếp người chưa có Skill. Hãy kiểm tra Skill ở tab Nhân viên hoặc tự chuyển người bằng nút ▲▼.</div>`:''}${state.days[date]&&staleDay(date)?'<div class="notice" style="background:#fff0ef;border-color:#f3d4d1;color:#a52e29">Bảng đã lưu đã cũ (có người vắng mặt, đi hỗ trợ nơi khác, hoặc nhân viên / Skill vừa thay đổi) nên được tính lại tự động. Bấm "Lưu theo ngày" để lưu bảng mới.</div>':''}${state.days[date]&&!staleDay(date)?`<div class="notice">${state.days[date].saved?'Đã lưu bảng ngày này.':'Ngày này đã chỉnh tay (chưa lưu).'} <button class="small secondary" onclick="resetDay()">Tính lại tự động</button></div>`:''}${auxPicker(date,pl)}<div style="height:8px"></div>${xlTable(pl,date)}${pl.absent.length?`<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff0ef;border:1px solid #f3b8b4;color:#c0261d;font-weight:700">⚠ Vắng mặt: ${pl.absent.map(a=>'<b>'+esc(a.id)+'</b> ('+(a.reason==='HB'?'HB · có người thay buổi sáng, vào làm chiều ở cuối bảng':esc(a.reason))+')').join(', ')}</div>`:''}${workers.filter(w=>(!w.extra||joined.includes(w.id))&&!outArea(w.id,date)&&hf(w.id,date)==='HA').length?`<div style="margin-top:8px;padding:9px 12px;border-radius:12px;background:#fff3df;border:1px solid #f1dfb8;color:#8a5700">Nghỉ / sang hỗ trợ nửa buổi chiều (HA): ${workers.filter(w=>(!w.extra||joined.includes(w.id))&&!outArea(w.id,date)&&hf(w.id,date)==='HA').map(w=>'<b>'+esc(w.id)+'</b>'+(outHalf(w.id,date)?' (sang '+esc(outHalf(w.id,date).area||'khu vực khác')+')':'')).join(', ')}</div>`:''}${pl.spare.length?`<div class="muted">Dư người chưa xếp: ${pl.spare.map(esc).join(', ')}</div>`:''}<h3 style="margin-top:14px">Người khu vực khác sang hỗ trợ hôm nay</h3>${ex.length?`<div class="checkgrid">${ex.map(w=>`<label class="check"><input type="checkbox" ${joined.includes(w.id)?'checked':''} onchange="toggleJoin('${w.id}',this.checked)"><span>${esc(w.id)} · ${esc(w.area)}</span></label>`).join('')}</div>`:'<div class="muted">Chưa có. Thêm ở tab Nhân viên &amp; Skill.</div>'}${outBox(date)}<div class="actions" style="margin-top:14px"><button onclick="saveDay()">Lưu theo ngày</button><button class="secondary" onclick="saveDefault()">Lưu mặc định xoay vòng</button></div></div>`}
+function stPill(r){
+if(r.id&&!skillOK(r.id,r.p.job))return '<span class="pill bad">⚠ Chưa có Skill '+esc(r.p.job)+'</span>';
+if(!r.id)return r.p.must?'<span class="pill bad">THIẾU · không ai đủ Skill</span>':'<span class="pill warn">Trống</span>';
+if(r.up)return '<span class="pill warn">Đẩy từ dưới lên</span>';
+if(r.sub)return `<span class="pill warn">Thay ${r.p.fixed}${r.reason?' ('+esc(r.reason)+')':''}</span>`;
+if(isEx(r.id))return '<span class="pill blue">Hỗ trợ</span>';
+if(r.pushed)return `<span class="pill warn">Xuống từ ${esc(r.pushed)}</span>`;
+return ''}
+function attTag(id,d,showDefault){const t0=stOf(id,d);if(t0==='Đi làm')return showDefault===false?'':'<span class="muted">Đi làm</span>';const t=t0==='Nửa ngày'?'HB':t0;return `<span class="pill ${t==='HB'||t==='HA'?'warn':'bad'}">${esc(t)}</span>`}
+function attTagOld(id,d,showDefault){const a=dayAtt(id,d);if(!a||a.status==='Đi làm')return showDefault===false?'':'<span class="muted">Đi làm</span>';const t=a.status==='Nửa ngày'?'HB':a.status;return `<span class="pill ${t==='FD'?'bad':'warn'}">${esc(t)}</span>`}
+function hasAux(id,d,j){return state.assignments.some(x=>x.date===d&&x.id===id&&x.job===j)}
+const AUX_LAST=['Đo ST','Vệ sinh'];
+function orderedRows(pl){const R=pl.rows;return [R[0],R[1],R[2],R[4],R[5],R[3]].concat(R.slice(6))}
+function auxPlan(date,pl){
+const sel=auxiliary.filter(j=>(state.auxToday[date]||[]).includes(j)),fix=state.auxFix[date]||{};
+const people=orderedRows(pl).slice(5).filter(r=>r.id).map(r=>r.id),rev=people.slice().reverse(),res={},hold=new Set();
+sel.forEach(j=>{if(fix[j]){res[j]=fix[j].filter(id=>people.includes(id));res[j].forEach(id=>hold.add(id))}});
+sel.filter(j=>!AUX_LAST.includes(j)&&!fix[j]).forEach(j=>{let c=people.find(id=>!hold.has(id)&&skillOK(id,j));if(c===undefined)c=rev.find(id=>skillOK(id,j));res[j]=c===undefined?[]:[c];if(c!==undefined)hold.add(c)});
+sel.filter(j=>AUX_LAST.includes(j)&&!fix[j]).forEach(j=>{const c=rev.find(id=>skillOK(id,j));res[j]=c===undefined?[]:[c]});
+return res}
+function autoAux(d){const pl=plan(d),O=orderedRows(pl),ap=auxPlan(d,pl);state.auxPos[d]={};Object.keys(ap).forEach(j=>ap[j].forEach(id=>{const i=O.findIndex(r=>r.id===id);if(i<0)return;(state.auxPos[d][i]=state.auxPos[d][i]||[]).push(j)}))}
+function toggleAuxDay(j,on){const d=state.assignDate||today();let a=(state.auxToday[d]||[]).filter(x=>x!==j);if(on)a.push(j);state.auxToday[d]=a;autoAux(d);save();render()}
+function resetAuxFix(){autoAux(state.assignDate||today());save();render()}
+function auxRowOf(){const d=state.assignDate||today();return state.auxPos[d]=state.auxPos[d]||{}}
+function rmAux(i,j){const d=state.assignDate||today(),L=orderedRows(plan(d)).length-1,a=auxRowOf();Object.keys(a).forEach(k=>{if(Math.min(Number(k),L)===Number(i))a[k]=a[k].filter(x=>x!==j)});save();render()}
+function addAuxRow(id,j){if(!j)return;const a=auxRowOf();a[id]=(a[id]||[]).filter(x=>x!==j).concat([j]);save();render()}
+function setNote(id,v){const d=state.assignDate||today();(state.noteRow[d]=state.noteRow[d]||{})[id]=v;save()}
+function setSubPickPM(job,id){const d=state.assignDate||today();(state.subPickPM[d]=state.subPickPM[d]||{})[job]=id;save();render()}
+function setSubPick(job,id){const d=state.assignDate||today();(state.subPick[d]=state.subPick[d]||{})[job]=id;if(state.days[d]){const lay=orderedRows(plan(d)).map(r=>({job:r.p.job,id:r.id||''})),a=lay.findIndex(y=>y.job===job),b=lay.findIndex(y=>y.id===id);if(a>=0){const old=lay[a].id;lay[a].id=id;if(b>=0&&b!==a)lay[b].id=old}state.days[d]={lay,saved:state.days[d].saved,sig:sig()}}save();render()}
+function moveRow(i,dir){const d=state.assignDate||today(),O=orderedRows(plan(d)),j=i+dir;if(j<0||j>=O.length)return;const lay=O.map(r=>({job:r.p.job,id:r.id||''}));[lay[i].id,lay[j].id]=[lay[j].id,lay[i].id];state.days[d]={lay,saved:false,sig:sig()};save();render()}
+function saveDay(){const d=state.assignDate||today(),O=orderedRows(plan(d));state.days[d]={lay:O.map(r=>({job:r.p.job,id:r.id||''})),saved:true,sig:sig()};save();render()}
+function resetDay(){delete state.days[state.assignDate||today()];save();render()}
+function saveDefault(){const d=state.assignDate||today();if(!isRot(d))return toast('Ngày nghỉ đi làm không dùng để lưu mặc định xoay vòng. Hãy chọn một ngày làm việc bình thường.');const O=orderedRows(plan(d)).filter(r=>r.id&&!isEx(r.id)&&['Đo Auto','Parking','Recheck'].includes(r.p.job));state.rotDef={date:d,order:O.map(r=>r.id)};save();toast('Đã lưu mặc định xoay vòng từ ngày '+fmtDate(d)+'. Các ngày sau xoay vòng theo bảng này.')}
+function auxPicker(date,pl){const sel=state.auxToday[date]||[];return `<h3 style="margin:14px 0 6px">Việc phụ hôm nay (chỉ khu vực Recheck)</h3><div class="actions">${auxiliary.map(j=>`<button class="small ${sel.includes(j)?'':'secondary'}" onclick="toggleAuxDay('${j}',${!sel.includes(j)})">${esc(j)}</button>`).join('')}</div><div class="muted" style="margin:8px 0">Chọn việc có hôm nay, hệ thống chia từ trên xuống dưới (Đo ST và Vệ sinh giao người cuối). Muốn đổi thì chọn lại trong cột Việc phụ, chạm vào tên việc để bỏ.</div><button class="secondary small" onclick="resetAuxFix()">Chia lại tự động</button>`}
+function outBox(date){const L=state.outToday[date]||[],ids=workers.filter(w=>!w.extra&&w.id!==LID()&&!L.some(o=>o.id===w.id)).map(w=>w.id);
+return `<h3 style="margin-top:14px">Người mình sang hỗ trợ khu vực khác</h3>${L.length?L.map(o=>`<div class="person"><span><b>${esc(o.id)}</b> → ${esc(o.area||'khu vực khác')} <span class="pill ${o.half?'warn':'bad'}">${o.half==='HB'?'HB · buổi sáng':o.half==='HA'?'HA · buổi chiều':'FD · cả ngày'}</span></span><button class="danger small" onclick="delOut('${o.id}')">Xóa</button></div>`).join(''):'<div class="muted">Hôm nay chưa có ai đi hỗ trợ nơi khác.</div>'}<div class="formrow" style="margin-top:8px"><div class="field"><label>Mã nhân viên</label><select id="outId">${idOpts(ids)}</select></div><div class="field"><label>Sang khu vực</label><input id="outArea" placeholder="Ví dụ: Cutting"></div></div><div class="field"><label>Thời gian đi hỗ trợ</label><select id="outSess"><option value="">FD · cả ngày (sáng và chiều đều đi)</option><option value="HB">HB · chỉ buổi sáng (chiều về làm)</option><option value="HA">HA · chỉ buổi chiều (sáng làm ở mình)</option></select></div><button class="secondary" onclick="addOut()">Thêm người sang hỗ trợ</button><div class="muted" style="margin-top:6px">Người này được trừ khỏi bảng hôm nay, vị trí của họ do người có Skill thay thế.</div>`}
+function addOut(){const d=state.assignDate||today(),id=document.getElementById('outId').value;if(!id)return;const area=document.getElementById('outArea').value.trim();state.outToday[d]=(state.outToday[d]||[]).filter(o=>o.id!==id).concat([{id,area,half:document.getElementById('outSess').value||''}]);save();render()}
+function delOut(id){const d=state.assignDate||today();state.outToday[d]=(state.outToday[d]||[]).filter(o=>o.id!==id);save();render()}
+function xlTable(pl,date){const O=orderedRows(pl),AR={},AR0=state.auxPos[date]||{},NR=state.noteRow[date]||{},sl='padding:6px;border:1px solid #d7e1da;border-radius:8px';Object.keys(AR0).forEach(k=>{const i=Math.min(Number(k),O.length-1);AR[i]=(AR[i]||[]).concat(AR0[k].filter(j=>!(AR[i]||[]).includes(j)))});
+const head='<tr><th class="s1">Vị trí</th><th class="s2">Mã</th><th>Trạng thái</th><th>Việc phụ</th><th>Việc khác</th></tr>';
+const mv=i=>`<span style="white-space:nowrap"><button class="small secondary" onclick="moveRow(${i},-1)">▲</button><button class="small secondary" onclick="moveRow(${i},1)">▼</button></span>`;
+const st=r=>r.cands&&r.cands.length>1&&r.sub?`<select style="${sl}" onchange="setSubPick('${r.p.job}',this.value)">${r.cands.map(c=>{const o=O.find(x=>x.id===c);return `<option value="${esc(c)}" ${c===r.id?'selected':''}>${esc(c)}${c!==r.id&&o?' · đang '+esc(o.p.job):''}</option>`}).join('')}</select><div class="muted">Leader chọn người thay</div>`:stPill(r);
+const row=(i,label,aux)=>{const r=O[i],id=r.id,J=AR[i]||[];return `<tr class="${id?'':(r.p.must?'miss':'empty')}"><td class="s1"><b>${esc(label||r.p.job)}</b></td><td class="s2"><b>${id?esc(id):'—'}</b>${id?nm(id):''} ${mv(i)}</td><td>${st(r)}${id?haTag(id,r,date,D):''}</td><td style="white-space:normal;min-width:150px">${aux?J.map(j=>`<span class="pill blue" onclick="rmAux(${i},'${esc(j)}')">${esc(j)}${id&&!skillOK(id,j)?' ⚠':''} ✕</span>`).join(' ')+`<select style="${sl}" onchange="addAuxRow(${i},this.value)"><option value="">+ Việc phụ</option>${auxiliary.map(j=>`<option>${esc(j)}</option>`).join('')}</select>`:''}</td><td>${id?`<input style="width:130px;${sl}" value="${esc(NR[id]||'')}" onchange="setNote('${id}',this.value)">`:''}</td></tr>`};
+const D=workers.some(w=>w.id!==LID()&&(!w.extra||(state.joined[date]||[]).includes(w.id))&&!outArea(w.id,date)&&hf(w.id,date)==='HA')?aftDiff(date):{pos:{},per:{}};
+const pmRows=workers.filter(w=>w.id!==LID()&&(!w.extra||(state.joined[date]||[]).includes(w.id))&&!outArea(w.id,date)&&hf(w.id,date)==='HB').map(w=>`<tr><td class="s1"><b>Chiều</b></td><td class="s2"><b>${esc(w.id)}</b></td><td><span class="pill blue">${outHalf(w.id,date)?'HB · sáng sang '+esc(outHalf(w.id,date).area||'khu vực khác')+' · chiều vào làm':'Nghỉ HB sáng · vào làm buổi chiều'}</span></td><td></td><td><input style="width:130px;${sl}" value="${esc(NR[w.id]||'')}" onchange="setNote('${w.id}',this.value)"></td></tr>`).join('');
+const grp=t=>`<tr class="grp"><td colspan="5">${t}</td></tr>`;
+const leader=`<tr><td class="s1"><b>Leader</b></td><td class="s2"><b>${esc(LID())}</b>${nm(LID())}</td><td>${attTag(LID(),date,false)}</td><td></td><td></td></tr>`;
+return `<div class="tablewrap"><table class="xl"><thead>${head}</thead><tbody>${grp('QUẢN LÝ')}${leader}${row(0)}${row(1)}${grp('KHU VỰC LINE')}${row(2)}${row(3)}${row(4)}${grp('KHU VỰC RECHECK')}${row(5,null,true)}${O.slice(6).map((r,j)=>row(j+6,'Recheck '+(j+1),true)).join('')}${pmRows}</tbody></table></div>`}
+function addAttendance(){let x={date:document.getElementById("attDate").value,id:document.getElementById("attId").value,status:document.getElementById("attStatus").value,hours:document.getElementById("attHours").value};if(!x.date)return toast("Chọn ngày chấm công");state.attendance=state.attendance.filter(a=>!(a.date===x.date&&a.id===x.id));state.attendance.push(x);save();render()}
+function addOT(){let start=document.getElementById("otStart").value,end=document.getElementById("otEnd").value;let [sh,sm]=start.split(":").map(Number),[eh,em]=end.split(":").map(Number),hours=(eh*60+em-sh*60-sm)/60;if(hours<=0)return toast("Giờ kết thúc phải sau giờ bắt đầu (bản thử chưa hỗ trợ qua đêm).");state.ot.push({id:document.getElementById("otId").value,date:document.getElementById("otDate").value,start,end,hours,note:document.getElementById("otNote").value});save();render()}
+function addLeave(){let from=document.getElementById("leaveFrom").value;if(!from)return toast("Hãy chọn ngày nghỉ.");let to=from;state.leave.push({id:document.getElementById("leaveId").value,from,to,at:new Date().toISOString(),type:document.getElementById("leaveType").value,reason:document.getElementById("leaveReason").value,status:"Chờ duyệt"});state.assignDate=from;save();render();toast('Đã đăng ký. Phân công và Chấm công đang xem ngày '+fmtDate(from))}
+function approveLeave(i,s){state.leave[i].status=s;save();render()}
+function delItem(type,i){if(ask(type+i,"Bấm Xóa thêm lần nữa để xác nhận")){state[type].splice(i,1);save();render()}}
+function setSkill(id,job,val){state.skillOverrides[id+"|"+job]=val;save();const y=window.scrollY;render();window.scrollTo(0,y)}
+function addWorker(){const id=document.getElementById("nwId").value.trim(),from=document.getElementById("nwFrom").value.trim(),own=document.getElementById("nwKind").value==="own";if(!id)return toast("Nhập mã nhân viên");if(person(id))return toast("Mã "+id+" đã có trong danh sách");const role=own?document.getElementById("nwRole").value:"Công nhân",w={id,name:(document.getElementById("nwName").value||"").trim(),role,area:own?(role==="Leader"?"Quản lý":"Line / Recheck"):"Từ khu vực khác"+(from?": "+from:""),skills:({"Supporter":["Support Line","Support Recheck"],"Sub Leader":["Sub Line","Sub Recheck"]})[role]||[],support:[],extra:!own};state.extra.push(w);workers.push(w);save();render()}
+function delWorker(id){if(!ask("w"+id,"Bấm Xóa thêm lần nữa để xóa nhân viên "+id))return;const k=state.extra.length;state.extra=state.extra.filter(w=>w.id!==id);if(state.extra.length===k&&!state.removed.includes(id))state.removed.push(id);const i=workers.findIndex(w=>w.id===id);if(i>=0)workers.splice(i,1);save();render()}
+function csvEscape(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
+function downloadCSV(name,rows){let csv="\ufeff"+rows.map(r=>r.map(csvEscape).join(",")).join("\r\n");let a=document.createElement("a"),u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=u;a.download=name+".csv";a.click();URL.revokeObjectURL(u)}
+function exportCSV(type){let rows=state[type];let keys=type==="attendance"?["date","id","status","hours"]:type==="ot"?["date","id","start","end","hours","note"]:type==="leave"?["id","from","to","type","reason","status"]:["date","id","job","note"];downloadCSV(type,[[...keys],...rows.map(x=>keys.map(k=>x[k]))])}
+function exportAll(){["attendance","ot","leave","assignments"].forEach(exportCSV)}
+document.getElementById("tabs").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)go(b.dataset.page)});
+render();
+</script>
+</body></html>

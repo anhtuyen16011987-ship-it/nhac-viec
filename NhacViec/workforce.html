@@ -220,10 +220,15 @@ if(sv&&!staleDay(k))L=sv.lay.filter(r=>r.job==='Đo Auto'||r.job==='Parking').ma
 else{const pr=O.filter(id=>!absentReason(id,k)&&(skillOK(id,'Đo Auto')||skillOK(id,'Parking')));L=pr.filter(id=>!skillOK(id,'Recheck'));pr.filter(id=>skillOK(id,'Recheck')).sort((a,b)=>last[a]-last[b]).slice(0,Math.max(0,2-L.length)).forEach(id=>L.push(id))}
 L.forEach(id=>last[id]=t)}
 return last}
+function ringFor(date,skip){const def=state.rotDef||{date:'2026-11-01',order:[]},ws=workers.filter(w=>isWorker(w)&&!w.extra).map(w=>w.id),O=def.order.filter(i=>ws.includes(i)).concat(ws.filter(i=>!def.order.includes(i))).filter(i=>!skip.has(i));
+let t=0;if(date>def.date){const d=new Date(def.date+'T00:00:00Z');for(let g=0;g<4000;g++){d.setUTCDate(d.getUTCDate()+1);const k=d.toISOString().slice(0,10);if(k>date)break;if(isRot(k))t++}}
+else if(date<def.date){const d=new Date(def.date+'T00:00:00Z');for(let g=0;g<4000;g++){const k=d.toISOString().slice(0,10);if(k<=date)break;if(isRot(k))t--;d.setUTCDate(d.getUTCDate()-1)}}
+const n=O.length;if(!n)return O;const sft=((t%n)+n)%n;return O.slice(sft).concat(O.slice(0,sft))}
+function setPin(id,idx,on){state.rotPin=state.rotPin||{};if(on)state.rotPin[id]=idx;else delete state.rotPin[id];save();render()}
 function planCalc(date,noExtra){
 const holder={},used=new Set(),sub={},reason={},cand={},isAb=id=>!!absentReason(id,date),joined=noExtra?[]:(state.joined[date]||[]);
 const pool=workers.filter(w=>isWorker(w)&&(!w.extra||joined.includes(w.id))&&!isAb(w.id)).map(w=>w.id).sort();
-const last=lastMap(date),rot=pool.slice();
+const rot=pool.slice();
 const pick=(job,rk)=>{let best,br=1e9;rot.forEach(id=>{if(used.has(id)||!skillOK(id,job))return;const r=rk(id);if(r<br){best=id;br=r}});return best};
 POS.forEach((p,i)=>{if(p.fixed&&!isAb(p.fixed)){holder[i]=p.fixed;used.add(p.fixed)}});
 let vacant=[];POS.forEach((p,i)=>{if(p.fixed&&holder[i]===undefined)vacant.push(i)});
@@ -235,9 +240,23 @@ if(c){holder[i]=c;used.add(c);sub[i]=1;reason[i]=absentReason(POS[i].fixed,date)
 const cands=POS.map((q,m)=>m).filter(m=>m!==i&&POS[m].fixed&&holder[m]===POS[m].fixed&&skillOK(POS[m].fixed,job));
 let j=cands.find(m=>rot.some(id=>!used.has(id)&&skillOK(id,POS[m].job)));if(j===undefined)j=cands[0];
 if(j!==undefined){holder[i]=holder[j];delete holder[j];sub[i]=1;reason[i]=absentReason(POS[i].fixed,date);vacant.push(j)}}
-[true,false].forEach(must=>POS.forEach((p,i)=>{if(!p.fixed&&p.must===must&&holder[i]===undefined){const c=pick(p.job,p.job==='Recheck'?(id=>0):(id=>!skillOK(id,'Recheck')?-2e6:(isEx(id)?-1e6:(last[id]??-500))));if(c){holder[i]=c;used.add(c)}}}));
+let RLx=[];{const pins=state.rotPin||{},av=rot.filter(id=>!used.has(id)),slotJob=n=>n===0?'Đo Auto':n===1?'Parking':'Recheck',
+pinned=av.filter(id=>pins[id]!==undefined&&skillOK(id,slotJob(pins[id]))),skip=new Set(Object.keys(pins)),
+free=av.filter(id=>!pinned.includes(id)),rg=ringFor(date,skip),seq=free.filter(isEx).concat(rg.filter(id=>free.includes(id)&&!isEx(id)));
+let rest=seq.slice();const fix2={};
+pinned.forEach(id=>{const n=pins[id];if(n<2&&fix2[n]===undefined){fix2[n]=id}else rest.push(id)});
+const nom=(()=>{const nr=rg.filter(id=>!isEx(id)&&(free.includes(id)||isAb(id))),r=[];[0,1].forEach(n=>{if(fix2[n]!==undefined){r[n]=fix2[n];return}const jb=slotJob(n);const c=nr.find(id=>skillOK(id,jb)&&!skillOK(id,'Recheck'))||nr.find(id=>skillOK(id,jb));if(c!==undefined)nr.splice(nr.indexOf(c),1);r[n]=c});return r})();
+[0,1].forEach(n=>{let c=fix2[n];if(c===undefined){const jb=slotJob(n);c=(nom[n]===undefined||!rest.includes(nom[n]))?rest.find(id=>isEx(id)&&skillOK(id,jb)):undefined;
+if(c===undefined){c=nom[n];if(c===undefined||!rest.includes(c)){c=undefined;for(let k=rest.length-1;k>=0;k--){const id=rest[k];if(!isEx(id)&&skillOK(id,jb)&&skillOK(id,'Recheck')){c=id;break}}if(c===undefined)c=rest.find(id=>skillOK(id,jb))}}
+if(c!==undefined)rest.splice(rest.indexOf(c),1)}
+if(c!==undefined){holder[4+n]=c;used.add(c)}});
+const rp=pinned.filter(id=>pins[id]>=2&&!used.has(id)&&rest.includes(id)).sort((x,y)=>pins[x]-pins[y]);rp.forEach(id=>rest.splice(rest.indexOf(id),1));
+const rr=rest.filter(id=>skillOK(id,'Recheck')),tot=rr.length+rp.length,RL=Array(tot).fill(null);
+rp.forEach(id=>{let k=Math.min(pins[id]-2,tot-1);while(k>=0&&RL[k]!==null)k--;if(k<0){k=RL.indexOf(null)}RL[k]=id});
+{let q=0;for(let k=0;k<tot;k++)if(RL[k]===null)RL[k]=rr[q++]}
+RL.forEach(id=>used.add(id));RLx=RL}
 const rows=POS.map((p,i)=>({p,id:holder[i],sub:!!sub[i],reason:reason[i]||'',cands:cand[i]}));
-rot.filter(id=>!used.has(id)&&skillOK(id,'Recheck')).forEach(id=>{used.add(id);rows.push({p:{job:'Recheck',area:'Recheck',must:false},id,sub:false,reason:''})});
+RLx.forEach(id=>{rows.push({p:{job:'Recheck',area:'Recheck',must:false},id,sub:false,reason:''})});
 POS.forEach((p,i)=>{if(p.must&&rows[i].id===undefined){let k=rows.length-1;while(k>=6&&!(rows[k].id&&skillOK(rows[k].id,p.job)))k--;if(k>=6){rows[i].id=rows[k].id;rows[i].up=true;rows.splice(k,1)}}});
 if(!noExtra&&joined.length){const b=plan(date,true),bj={};b.rows.forEach(r=>{if(r.id)bj[r.id]=r.p.job});rows.forEach(r=>{if(r.id&&!isEx(r.id)&&r.p.job==='Recheck'&&bj[r.id]&&bj[r.id]!=='Recheck')r.pushed=bj[r.id]});const rc=rows.splice(6).sort((a,b)=>!!a.pushed-!!b.pushed);rows.push(...rc)}
 const base=POS.filter(p=>p.fixed).map(p=>p.fixed).concat(workers.filter(w=>isWorker(w)&&!w.extra).map(w=>w.id));
@@ -265,6 +284,7 @@ if(r.up)return '<span class="pill warn">Đẩy từ dưới lên</span>';
 if(r.sub)return `<span class="pill warn">Thay ${r.p.fixed}${r.reason?' ('+esc(r.reason)+')':''}</span>`;
 if(isEx(r.id))return '<span class="pill blue">Hỗ trợ</span>';
 if(r.pushed)return `<span class="pill warn">Xuống từ ${esc(r.pushed)}</span>`;
+if((state.rotPin||{})[r.id]!==undefined)return '<span class="pill good">Cố định</span>';
 return ''}
 function attTag(id,d,showDefault){const t0=stOf(id,d);if(t0==='Đi làm')return showDefault===false?'':'<span class="muted">Đi làm</span>';const t=t0==='Nửa ngày'?'HB':t0;return `<span class="pill ${t==='HB'||t==='HA'?'warn':'bad'}">${esc(t)}</span>`}
 function attTagOld(id,d,showDefault){const a=dayAtt(id,d);if(!a||a.status==='Đi làm')return showDefault===false?'':'<span class="muted">Đi làm</span>';const t=a.status==='Nửa ngày'?'HB':a.status;return `<span class="pill ${t==='FD'?'bad':'warn'}">${esc(t)}</span>`}
@@ -297,14 +317,15 @@ return `<h3 style="margin-top:14px">Người mình sang hỗ trợ khu vực kh�
 function addOut(){const d=state.assignDate||today(),id=document.getElementById('outId').value;if(!id)return;const area=document.getElementById('outArea').value.trim();state.outToday[d]=(state.outToday[d]||[]).filter(o=>o.id!==id).concat([{id,area,half:document.getElementById('outSess').value||''}]);save();render()}
 function delOut(id){const d=state.assignDate||today();state.outToday[d]=(state.outToday[d]||[]).filter(o=>o.id!==id);save();render()}
 function xlTable(pl,date){const O=orderedRows(pl),AR={},AR0=state.auxPos[date]||{},NR=state.noteRow[date]||{},sl='padding:6px;border:1px solid #d7e1da;border-radius:8px';Object.keys(AR0).forEach(k=>{const i=Math.min(Number(k),O.length-1);AR[i]=(AR[i]||[]).concat(AR0[k].filter(j=>!(AR[i]||[]).includes(j)))});
-const head='<tr><th class="s1">Vị trí</th><th class="s2">Mã</th><th>Trạng thái</th><th>Việc phụ</th><th>Việc khác</th></tr>';
+const head='<tr><th class="s1">Vị trí</th><th class="s2">Mã</th><th>Trạng thái</th><th>Việc phụ</th><th>Việc khác</th><th>Cố định</th></tr>';
 const mv=i=>`<span style="white-space:nowrap"><button class="small secondary" onclick="moveRow(${i},-1)">▲</button><button class="small secondary" onclick="moveRow(${i},1)">▼</button></span>`;
 const st=r=>r.cands&&r.cands.length>1&&r.sub?`<select style="${sl}" onchange="setSubPick('${r.p.job}',this.value)">${r.cands.map(c=>{const o=O.find(x=>x.id===c);return `<option value="${esc(c)}" ${c===r.id?'selected':''}>${esc(c)}${c!==r.id&&o?' · đang '+esc(o.p.job):''}</option>`}).join('')}</select><div class="muted">Leader chọn người thay</div>`:stPill(r);
-const row=(i,label,aux)=>{const r=O[i],id=r.id,J=AR[i]||[];return `<tr class="${id?'':(r.p.must?'miss':'empty')}"><td class="s1"><b>${esc(label||r.p.job)}</b></td><td class="s2"><b>${id?esc(id):'—'}</b>${id?nm(id):''} ${mv(i)}</td><td>${st(r)}${id?haTag(id,r,date,D):''}</td><td style="white-space:normal;min-width:150px">${aux?J.map(j=>`<span class="pill blue" onclick="rmAux(${i},'${esc(j)}')">${esc(j)}${id&&!skillOK(id,j)?' ⚠':''} ✕</span>`).join(' ')+`<select style="${sl}" onchange="addAuxRow(${i},this.value)"><option value="">+ Việc phụ</option>${auxiliary.map(j=>`<option>${esc(j)}</option>`).join('')}</select>`:''}</td><td>${id?`<input style="width:130px;${sl}" value="${esc(NR[id]||'')}" onchange="setNote('${id}',this.value)">`:''}</td></tr>`};
+const pinCell=(i,id)=>{const n=i===3?0:i===4?1:i>=6?i-4:null;if(n===null||!id)return '';const pn=(state.rotPin||{})[id];return `<input type="checkbox" style="width:24px;height:24px" ${pn!==undefined?'checked':''} onchange="setPin('${id}',${pn!==undefined?pn:n},this.checked)">`};
+const row=(i,label,aux)=>{const r=O[i],id=r.id,J=AR[i]||[];return `<tr class="${id?'':(r.p.must?'miss':'empty')}"><td class="s1"><b>${esc(label||r.p.job)}</b></td><td class="s2"><b>${id?esc(id):'—'}</b>${id?nm(id):''} ${mv(i)}</td><td>${st(r)}${id?haTag(id,r,date,D):''}</td><td style="white-space:normal;min-width:150px">${aux?J.map(j=>`<span class="pill blue" onclick="rmAux(${i},'${esc(j)}')">${esc(j)}${id&&!skillOK(id,j)?' ⚠':''} ✕</span>`).join(' ')+`<select style="${sl}" onchange="addAuxRow(${i},this.value)"><option value="">+ Việc phụ</option>${auxiliary.map(j=>`<option>${esc(j)}</option>`).join('')}</select>`:''}</td><td>${id?`<input style="width:130px;${sl}" value="${esc(NR[id]||'')}" onchange="setNote('${id}',this.value)">`:''}</td><td style="text-align:center">${pinCell(i,id)}</td></tr>`};
 const D=workers.some(w=>w.id!==LID()&&(!w.extra||(state.joined[date]||[]).includes(w.id))&&!outArea(w.id,date)&&hf(w.id,date)==='HA')?aftDiff(date):{pos:{},per:{}};
-const pmRows=workers.filter(w=>w.id!==LID()&&(!w.extra||(state.joined[date]||[]).includes(w.id))&&!outArea(w.id,date)&&hf(w.id,date)==='HB').map(w=>`<tr><td class="s1"><b>Chiều</b></td><td class="s2"><b>${esc(w.id)}</b></td><td><span class="pill blue">${outHalf(w.id,date)?'HB · sáng sang '+esc(outHalf(w.id,date).area||'khu vực khác')+' · chiều vào làm':'Nghỉ HB sáng · vào làm buổi chiều'}</span></td><td></td><td><input style="width:130px;${sl}" value="${esc(NR[w.id]||'')}" onchange="setNote('${w.id}',this.value)"></td></tr>`).join('');
-const grp=t=>`<tr class="grp"><td colspan="5">${t}</td></tr>`;
-const leader=`<tr><td class="s1"><b>Leader</b></td><td class="s2"><b>${esc(LID())}</b>${nm(LID())}</td><td>${attTag(LID(),date,false)}</td><td></td><td></td></tr>`;
+const pmRows=workers.filter(w=>w.id!==LID()&&(!w.extra||(state.joined[date]||[]).includes(w.id))&&!outArea(w.id,date)&&hf(w.id,date)==='HB').map(w=>`<tr><td class="s1"><b>Chiều</b></td><td class="s2"><b>${esc(w.id)}</b></td><td><span class="pill blue">${outHalf(w.id,date)?'HB · sáng sang '+esc(outHalf(w.id,date).area||'khu vực khác')+' · chiều vào làm':'Nghỉ HB sáng · vào làm buổi chiều'}</span></td><td></td><td><input style="width:130px;${sl}" value="${esc(NR[w.id]||'')}" onchange="setNote('${w.id}',this.value)"></td><td></td></tr>`).join('');
+const grp=t=>`<tr class="grp"><td colspan="6">${t}</td></tr>`;
+const leader=`<tr><td class="s1"><b>Leader</b></td><td class="s2"><b>${esc(LID())}</b>${nm(LID())}</td><td>${attTag(LID(),date,false)}</td><td></td><td></td><td></td></tr>`;
 return `<div class="tablewrap"><table class="xl"><thead>${head}</thead><tbody>${grp('QUẢN LÝ')}${leader}${row(0)}${row(1)}${grp('KHU VỰC LINE')}${row(2)}${row(3)}${row(4)}${grp('KHU VỰC RECHECK')}${row(5,null,true)}${O.slice(6).map((r,j)=>row(j+6,'Recheck '+(j+1),true)).join('')}${pmRows}</tbody></table></div>`}
 function addAttendance(){let x={date:document.getElementById("attDate").value,id:document.getElementById("attId").value,status:document.getElementById("attStatus").value,hours:document.getElementById("attHours").value};if(!x.date)return toast("Chọn ngày chấm công");state.attendance=state.attendance.filter(a=>!(a.date===x.date&&a.id===x.id));state.attendance.push(x);save();render()}
 function addOT(){let start=document.getElementById("otStart").value,end=document.getElementById("otEnd").value;let [sh,sm]=start.split(":").map(Number),[eh,em]=end.split(":").map(Number),hours=(eh*60+em-sh*60-sm)/60;if(hours<=0)return toast("Giờ kết thúc phải sau giờ bắt đầu (bản thử chưa hỗ trợ qua đêm).");state.ot.push({id:document.getElementById("otId").value,date:document.getElementById("otDate").value,start,end,hours,note:document.getElementById("otNote").value});save();render()}

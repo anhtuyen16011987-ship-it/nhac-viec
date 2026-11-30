@@ -1,0 +1,13 @@
+QUY DINH THAY THE VI TRI (Parking / Đo Auto / Recheck)
+
+1. Người đi hỗ trợ khu vực khác (FD / HB / HA) hoặc nghỉ: coi như vắng, bị loại khỏi bảng.
+2. Vị trí Đo Auto, Parking do vòng xoay quyết định. Chỉ khi người giữ vị trí đó vắng thì vị trí mới tính là TRỐNG.
+3. Vị trí trống: người CUỐI hàng Recheck có Skill phù hợp lên thay. Những người còn lại giữ nguyên.
+4. Người cuối Recheck không có Skill: lấy người kế tiếp từ dưới lên có Skill.
+5. Người Recheck vắng: hàng Recheck ngắn lại, không ai thay (Recheck được phép thiếu).
+6. Người khu vực khác sang hỗ trợ: chỉ vào VỊ TRÍ TRỐNG mà họ đủ Skill (ưu tiên hơn người cuối Recheck).
+   - Không có vị trí trống phù hợp: vào Recheck nếu có Skill Recheck, nếu không thì nằm ở mục "Dư người chưa xếp".
+   - Không đẩy người đang giữ đúng vị trí.
+7. Nghỉ nửa ngày: HB tính lại buổi sáng, HA tính lại buổi chiều, theo cùng quy tắc trên.
+8. Không ai đủ Skill: bảng báo đỏ "THIẾU", Leader chỉnh tay bằng nút ▲▼ hoặc bổ sung Skill.
+9. Vòng xoay các ngày sau không bị ảnh hưởng bởi người vắng.
