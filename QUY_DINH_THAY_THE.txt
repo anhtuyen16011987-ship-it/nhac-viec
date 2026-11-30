@@ -5,9 +5,11 @@ QUY DINH THAY THE VI TRI (Parking / Đo Auto / Recheck)
 3. Vị trí trống: người CUỐI hàng Recheck có Skill phù hợp lên thay. Những người còn lại giữ nguyên.
 4. Người cuối Recheck không có Skill: lấy người kế tiếp từ dưới lên có Skill.
 5. Người Recheck vắng: hàng Recheck ngắn lại, không ai thay (Recheck được phép thiếu).
-6. Người khu vực khác sang hỗ trợ: chỉ vào VỊ TRÍ TRỐNG mà họ đủ Skill (ưu tiên hơn người cuối Recheck).
-   - Không có vị trí trống phù hợp: vào Recheck nếu có Skill Recheck, nếu không thì nằm ở mục "Dư người chưa xếp".
-   - Không đẩy người đang giữ đúng vị trí.
+6. Người khu vực khác sang hỗ trợ (tick "Người khu vực khác sang hỗ trợ hôm nay"), kể cả khi không ai của mình vắng:
+   - Vị trí Đo Auto / Parking đang trống mà họ đủ Skill: họ vào đó.
+   - Vị trí đang có người giữ: họ vào thay nếu đủ Skill, người đang giữ bị đẩy xuống cuối Recheck (nhãn "Xuống từ ...").
+   - Người đang giữ không có Skill Recheck (ví dụ T-3535) thì không đẩy được, người sang không thay vị trí đó.
+   - Người sang không đủ Skill cho vị trí nào: vào Recheck nếu có Skill Recheck, nếu không thì ở mục "Dư người chưa xếp".
 7. Sub Line / Sub Recheck / Support Line / Support Recheck vắng: người có Skill đó đứng CUỐI hàng Recheck lên thay
    (không chọn theo mã số nữa). Nếu phải kéo người cố định khác sang, chỗ trống do kéo đó cũng do người cuối Recheck lên.
 8. Nghỉ nửa ngày:
@@ -16,3 +18,8 @@ QUY DINH THAY THE VI TRI (Parking / Đo Auto / Recheck)
    - HA (đi buổi chiều): bảng chiều tính lại theo cùng quy tắc, người cuối Recheck lên thay.
 9. Không ai đủ Skill: bảng báo đỏ "THIẾU", Leader chỉnh tay bằng nút ▲▼ hoặc bổ sung Skill.
 10. Vòng xoay các ngày sau không bị ảnh hưởng bởi người vắng.
+
+CHAM CONG NGUOI DI HO TRO KHU VUC KHAC
+11. Di ho tro ca ngay (FD): khong tinh cong, khong nhap OT, bang cham cong ghi "FD · sang <khu vuc>".
+12. Di ho tro nua buoi (HB sang hoac HA chieu): tinh 0,5 cong (4h), van nhap duoc OT.
+13. Thong ke thang tinh theo cach tren (FD = nghi 1 ngay, HB/HA = nghi 0,5 ngay).
