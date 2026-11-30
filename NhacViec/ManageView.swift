@@ -28,6 +28,8 @@ final class WebHolder {
         cfg.websiteDataStore = .default()
         // Báo cho trang web biết đang chạy trong app: ẩn banner phía trên
         cfg.userContentController.addUserScript(WKUserScript(source: "window.__EMBED = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // Cầu nối: trang web gửi ảnh (base64) -> app tự copy vào clipboard
+        cfg.userContentController.add(coordinator, name: "copyImage")
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = coordinator
         web.uiDelegate = coordinator
@@ -53,8 +55,22 @@ func topViewController() -> UIViewController? {
     return vc
 }
 
-final class WebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+final class WebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
     private var downloadURL: URL?
+
+    // Nhận ảnh PNG (data URL) từ trang web, copy vào clipboard rồi mở Zalo
+    func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "copyImage",
+              let str = message.body as? String,
+              let comma = str.firstIndex(of: ","),
+              let data = Data(base64Encoded: String(str[str.index(after: comma)...])),
+              let img = UIImage(data: data) else { return }
+        DispatchQueue.main.async {
+            UIPasteboard.general.image = img
+            WebHolder.shared.web.evaluateJavaScript("toast('Đã copy ảnh, dán vào Zalo')", completionHandler: nil)
+            if let url = URL(string: "zalo://") { UIApplication.shared.open(url) }
+        }
+    }
 
     // Chặn mở link ngoài trong khung app: zalo://, https://... đều mở bằng ứng dụng tương ứng
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
