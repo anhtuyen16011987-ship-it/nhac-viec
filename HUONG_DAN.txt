@@ -1,0 +1,6 @@
+HUONG DAN BUILD IPA BANG GITHUB
+1. Tao repo moi tren GitHub (hoac dung repo cu), giai nen file nay va day TOAN BO noi dung len nhanh main
+   (project.yml, NhacViec/, .github/ phai nam o thu muc goc cua repo).
+2. Vao tab Actions > "Build IPA" > Run workflow (hoac tu chay khi push len main).
+3. Doi khoang 5-10 phut, mo lan chay xong, muc Artifacts tai "NhacViec-ipa" (ben trong la NhacViec.ipa).
+4. IPA khong ky: cai len may bang Sideloadly / AltStore.
