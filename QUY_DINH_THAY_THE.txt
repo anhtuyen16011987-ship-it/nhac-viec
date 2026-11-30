@@ -8,6 +8,11 @@ QUY DINH THAY THE VI TRI (Parking / Đo Auto / Recheck)
 6. Người khu vực khác sang hỗ trợ: chỉ vào VỊ TRÍ TRỐNG mà họ đủ Skill (ưu tiên hơn người cuối Recheck).
    - Không có vị trí trống phù hợp: vào Recheck nếu có Skill Recheck, nếu không thì nằm ở mục "Dư người chưa xếp".
    - Không đẩy người đang giữ đúng vị trí.
-7. Nghỉ nửa ngày: HB tính lại buổi sáng, HA tính lại buổi chiều, theo cùng quy tắc trên.
-8. Không ai đủ Skill: bảng báo đỏ "THIẾU", Leader chỉnh tay bằng nút ▲▼ hoặc bổ sung Skill.
-9. Vòng xoay các ngày sau không bị ảnh hưởng bởi người vắng.
+7. Sub Line / Sub Recheck / Support Line / Support Recheck vắng: người có Skill đó đứng CUỐI hàng Recheck lên thay
+   (không chọn theo mã số nữa). Nếu phải kéo người cố định khác sang, chỗ trống do kéo đó cũng do người cuối Recheck lên.
+8. Nghỉ nửa ngày:
+   - HB (đi buổi sáng, chiều về): buổi sáng người cuối Recheck lên thay. Buổi chiều người về vào VỊ TRÍ CUỐI Recheck
+     (dòng "Recheck cuối - chiều" ở cuối bảng), người đã lên thay buổi sáng giữ nguyên, không xáo trộn.
+   - HA (đi buổi chiều): bảng chiều tính lại theo cùng quy tắc, người cuối Recheck lên thay.
+9. Không ai đủ Skill: bảng báo đỏ "THIẾU", Leader chỉnh tay bằng nút ▲▼ hoặc bổ sung Skill.
+10. Vòng xoay các ngày sau không bị ảnh hưởng bởi người vắng.
