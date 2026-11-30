@@ -297,9 +297,9 @@ final class Store: ObservableObject {
 // MARK: - Điều hướng
 
 enum AppTab: CaseIterable {
-    case home, stats, settings
-    var title: String { self == .home ? "Trang chủ" : (self == .stats ? "Thống kê" : "Cài đặt") }
-    var icon: String { self == .home ? "house.fill" : (self == .stats ? "chart.bar.fill" : "gearshape.fill") }
+    case home, manage, settings
+    var title: String { self == .home ? "Trang chủ" : (self == .manage ? "Quản lý" : "Cài đặt") }
+    var icon: String { self == .home ? "house.fill" : (self == .manage ? "list.clipboard.fill" : "gearshape.fill") }
 }
 enum Route: Hashable { case cat(Cat), all }
 
@@ -335,7 +335,7 @@ struct RootView: View {
     var body: some View {
         switch app.tab {
         case .home: HomeStack()
-        case .stats: TaskListView(cat: nil, isTab: true)
+        case .manage: ManageView()
         case .settings: SettingsView()
         }
     }
@@ -453,7 +453,7 @@ struct HomeView: View {
         (30, 1140, 468, 1272), (475, 1140, 915, 1272),
         (30, 1280, 468, 1415), (475, 1280, 915, 1415),
     ]
-    private let tabZones: [(AppTab, CGFloat, CGFloat)] = [(.home, 20, 325), (.stats, 330, 620), (.settings, 625, 920)]
+    private let tabZones: [(AppTab, CGFloat, CGFloat)] = [(.home, 20, 325), (.manage, 330, 620), (.settings, 625, 920)]
 
     var body: some View {
         ZStack {
