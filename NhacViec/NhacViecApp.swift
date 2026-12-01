@@ -911,7 +911,6 @@ struct SettingsView: View {
     @State private var vibrateOn = Prefs.vibrateOn
     @State private var area = Prefs.area
     @State private var shift = Prefs.shift
-    @State private var saved = false
 
     private let shiftInfo: [(String, String, String, String)] = [
         ("day", "Ca ngày", "Chỉ thông báo từ 07:55 đến 19:55", "sun.max.fill"),
@@ -985,12 +984,6 @@ struct SettingsView: View {
                         }
                         .padding(14).background(.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 20))
 
-                        Button { save() } label: {
-                            Label("Lưu thay đổi", systemImage: "checkmark.circle.fill").font(.title3.bold()).foregroundStyle(.white)
-                                .frame(maxWidth: .infinity).padding(.vertical, 14)
-                                .background(Capsule().fill(Color.blue.gradient))
-                        }
-                        .padding(.horizontal, 20)
                         Color.clear.frame(height: 10)
                     }
                     .padding(.horizontal, 12)
@@ -998,7 +991,11 @@ struct SettingsView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { BottomBar() }
-        .alert("Đã lưu cài đặt", isPresented: $saved) { Button("OK") {} }
+        .onChange(of: notifOn) { _, _ in save() }
+        .onChange(of: soundOn) { _, _ in save() }
+        .onChange(of: vibrateOn) { _, _ in save() }
+        .onChange(of: area) { _, _ in save() }
+        .onChange(of: shift) { _, _ in save() }
     }
 
     private func toggleRow(_ t: String, _ d: String, _ b: Binding<Bool>) -> some View {
@@ -1019,6 +1016,5 @@ struct SettingsView: View {
         u.set(vibrateOn, forKey: "vibrateOn"); u.set(area, forKey: "area"); u.set(shift, forKey: "shift")
         store.rescheduleAll()          // đặt lại toàn bộ thông báo theo ca và khu vực vừa chọn
         store.objectWillChange.send()
-        saved = true
     }
 }
