@@ -252,7 +252,7 @@ return last}
 function ringFor(date,skip){const def=state.rotDef||{date:'2026-11-01',order:[]},ws=workers.filter(w=>isWorker(w)&&dimMember(w)).map(w=>w.id),O=def.order.filter(i=>ws.includes(i)).concat(ws.filter(i=>!def.order.includes(i))).filter(i=>!skip.has(i));
 let t=0;if(date>def.date){const d=new Date(def.date+'T00:00:00Z');for(let g=0;g<4000;g++){d.setUTCDate(d.getUTCDate()+1);const k=d.toISOString().slice(0,10);if(k>date)break;if(isRot(k))t++}}
 else if(date<def.date){const d=new Date(def.date+'T00:00:00Z');for(let g=0;g<4000;g++){const k=d.toISOString().slice(0,10);if(k<=date)break;if(isRot(k))t--;d.setUTCDate(d.getUTCDate()-1)}}
-const n=O.length;if(!n)return O;const sft=((t%n)+n)%n;return O.slice(sft).concat(O.slice(0,sft))}
+const n=O.length;if(!n)return O;const sft=((t%n)+n)%n;return O.slice(n-sft).concat(O.slice(0,n-sft))}
 function setPin(id,idx,on){state.rotPin=state.rotPin||{};if(on)state.rotPin[id]=idx;else delete state.rotPin[id];save();render()}
 function planCalc(date,noExtra){
 const holder={},used=new Set(),sub={},reason={},cand={},isAb=id=>!!dimAway(id,date),joined=noExtra?[]:(state.joined[date]||[]);
