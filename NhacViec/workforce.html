@@ -257,7 +257,7 @@ else if(date<def.date){const d=new Date(def.date+'T00:00:00Z');for(let g=0;g<400
 const n=O.length;if(!n)return O;const sft=((t%n)+n)%n;return O.slice(n-sft).concat(O.slice(0,n-sft))}
 function setPin(id,idx,on){state.rotPin=state.rotPin||{};if(on)state.rotPin[id]=idx;else delete state.rotPin[id];save();render()}
 function planCalc(date,noExtra){
-const holder={},used=new Set(),sub={},reason={},cand={},isAb=id=>!!dimAway(id,date),joined=noExtra?[]:(state.joined[date]||[]);
+const holder={},used=new Set(),pulled=new Set(),sub={},reason={},cand={},isAb=id=>!!dimAway(id,date),joined=noExtra?[]:(state.joined[date]||[]);
 const pool=workers.filter(w=>isWorker(w)&&(dimMember(w)||joined.includes(w.id))&&!isAb(w.id)).map(w=>w.id).sort();
 const rot=pool.slice();
 const ringAll=ringFor(date,new Set(Object.keys(state.rotPin||{}))),ri=id=>ringAll.indexOf(id);
@@ -268,7 +268,7 @@ for(let g=0;vacant.length&&g<12;g++){const i=vacant.shift(),job=POS[i].job;
 const cl=rot.filter(id=>!used.has(id)&&skillOK(id,job)),sw=POS.map((q,m)=>m).filter(m=>m!==i&&POS[m].fixed&&holder[m]===POS[m].fixed&&skillOK(POS[m].fixed,job));cand[i]=cl.concat(sw.map(m=>holder[m]));const pk=((AFT===date?state.subPickPM:state.subPick)[date]||{})[job];
 const sm=sw.find(m=>holder[m]===pk);if(sm!==undefined&&!cl.includes(pk)){holder[i]=pk;delete holder[sm];sub[i]=1;reason[i]=absentReason(POS[i].fixed,date);vacant.push(sm);continue}
 const c=cl.includes(pk)?pk:pick(job,id=>isEx(id)?-1e9:-ri(id));
-if(c){holder[i]=c;used.add(c);sub[i]=1;reason[i]=absentReason(POS[i].fixed,date);continue}
+if(c){holder[i]=c;used.add(c);pulled.add(c);sub[i]=1;reason[i]=absentReason(POS[i].fixed,date);continue}
 const cands=POS.map((q,m)=>m).filter(m=>m!==i&&POS[m].fixed&&holder[m]===POS[m].fixed&&skillOK(POS[m].fixed,job));
 let j=cands.find(m=>rot.some(id=>!used.has(id)&&skillOK(id,POS[m].job)));if(j===undefined)j=cands[0];
 if(j!==undefined){holder[i]=holder[j];delete holder[j];sub[i]=1;reason[i]=absentReason(POS[i].fixed,date);vacant.push(j)}}
@@ -277,13 +277,18 @@ pinned=av.filter(id=>pins[id]!==undefined&&skillOK(id,slotJob(pins[id]))),skip=n
 free=av.filter(id=>!pinned.includes(id)),rg=ringFor(date,skip),seq=free.filter(isEx).concat(rg.filter(id=>free.includes(id)&&!isEx(id)));
 let rest=seq.slice();const fix2={};
 pinned.forEach(id=>{const n=pins[id];if(n<2&&fix2[n]===undefined){fix2[n]=id}else rest.push(id)});
-const nom=(()=>{const nr=rg.filter(id=>!isEx(id)&&(free.includes(id)||isAb(id))),r=[];[0,1].forEach(n=>{if(fix2[n]!==undefined){r[n]=fix2[n];return}const jb=slotJob(n);const c=nr.find(id=>skillOK(id,jb)&&!skillOK(id,'Recheck'))||nr.find(id=>skillOK(id,jb));if(c!==undefined)nr.splice(nr.indexOf(c),1);r[n]=c});return r})();
+const nom=(()=>{const nr=rg.filter(id=>!isEx(id)&&(free.includes(id)||isAb(id)||pulled.has(id))),r=[];[0,1].forEach(n=>{if(fix2[n]!==undefined){r[n]=fix2[n];return}const jb=slotJob(n);const c=nr.find(id=>skillOK(id,jb)&&!skillOK(id,'Recheck'))||nr.find(id=>skillOK(id,jb));if(c!==undefined)nr.splice(nr.indexOf(c),1);r[n]=c});return r})();
 [0,1].forEach(n=>{let c=fix2[n];if(c===undefined){const jb=slotJob(n);const vac=nom[n]===undefined||!rest.includes(nom[n]),dsp=!vac&&skillOK(nom[n],'Recheck');c=(vac||dsp)?rest.find(id=>isEx(id)&&skillOK(id,jb)):undefined;
 if(c===undefined){c=nom[n];if(c===undefined||!rest.includes(c)){c=undefined;for(let k=rest.length-1;k>=0;k--){const id=rest[k];if(!isEx(id)&&skillOK(id,jb)&&skillOK(id,'Recheck')){c=id;break}}if(c===undefined)c=rest.find(id=>skillOK(id,jb))}}
 if(c!==undefined)rest.splice(rest.indexOf(c),1)}
 if(c!==undefined){holder[4+n]=c;used.add(c)}});
 const rp=pinned.filter(id=>pins[id]>=2&&!used.has(id)&&rest.includes(id)).sort((x,y)=>pins[x]-pins[y]);rp.forEach(id=>rest.splice(rest.indexOf(id),1));
-const rr=rest.filter(id=>skillOK(id,'Recheck')),tot=rr.length+rp.length,RL=Array(tot).fill(null);
+const rr=rest.filter(id=>skillOK(id,'Recheck'));
+/* Người Recheck được kéo lên thay Sub/Support: chỗ của họ do NGƯỜI CUỐI hàng Recheck vào, người khác giữ nguyên (không dồn lên). Người vắng thì hàng vẫn ngắn lại. */
+{const nomS=new Set(nom),nEx=rr.filter(isEx).length,ho=[];
+rg.forEach((id,k)=>{if(!pulled.has(id)||nomS.has(id)||!skillOK(id,'Recheck'))return;ho.push(nEx+rr.filter(x=>{const q=rg.indexOf(x);return !isEx(x)&&q>=0&&q<k}).length)});
+let ins=0;ho.forEach(h=>{if(rr.length<2)return;const pos=h+ins,last=rr.pop();if(pos>=rr.length)rr.push(last);else{rr.splice(pos,0,last);ins++}})}
+const tot=rr.length+rp.length,RL=Array(tot).fill(null);
 rp.forEach(id=>{let k=Math.min(pins[id]-2,tot-1);while(k>=0&&RL[k]!==null)k--;if(k<0){k=RL.indexOf(null)}RL[k]=id});
 {let q=0;for(let k=0;k<tot;k++)if(RL[k]===null)RL[k]=rr[q++]}
 RL.forEach(id=>used.add(id));RLx=RL}

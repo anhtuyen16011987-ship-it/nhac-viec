@@ -170,7 +170,6 @@ struct TaskItem: Identifiable, Codable {
             let ts = slotMinutes.map { String(format: "%02d:%02d", $0 / 60, $0 % 60) }
             s = ts.isEmpty ? "Không có lần nào trong ca đã chọn" : "\(ts.first ?? "") – \(ts.last ?? "") · mỗi \(everyHours ?? 1)h · \(doneToday)/\(ts.count)"
         }
-        if let p = place, !p.isEmpty { s += " • " + p }
         return s
     }
 }
@@ -889,6 +888,9 @@ struct TaskListView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(t.title).font(.footnote.bold()).lineLimit(1).minimumScaleFactor(0.8)
                 Text(t.subtitle).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                if let n = t.place, !n.isEmpty {
+                    Text(n).font(.caption2).foregroundStyle(.primary.opacity(0.75)).lineLimit(2)
+                }
                 if tick && t.mode == .multi && !t.slotMinutes.isEmpty { slotChips(t, c) }
             }
             Spacer(minLength: 4)
@@ -919,7 +921,14 @@ struct EditView: View {
             Form {
                 Section("Công việc") {
                     TextField("Tên công việc", text: $task.title)
-                    TextField("Nơi / phòng (không bắt buộc)", text: Binding(get: { task.place ?? "" }, set: { task.place = $0 }))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Nội dung (không bắt buộc)").font(.footnote).foregroundStyle(.secondary)
+                        TextEditor(text: Binding(get: { task.place ?? "" }, set: { task.place = $0 }))
+                            .frame(minHeight: 120, maxHeight: 260)   // dài hơn thì kéo cuộn trong khung
+                            .scrollContentBackground(.hidden)
+                            .padding(6)
+                            .background(Color.gray.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+                    }
                     Picker("Hạng mục", selection: $task.catID) {
                         ForEach(allCats) { Text($0.name).tag($0.id) }
                     }
