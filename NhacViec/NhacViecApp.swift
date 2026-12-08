@@ -201,6 +201,7 @@ enum Notifier {
         content.body = t.title
         content.sound = Prefs.soundOn ? UNNotificationSound.default : nil
         content.badge = 1   // chưa đọc: hiện số 1 đỏ trên biểu tượng app
+        content.userInfo = ["taskID": t.id.uuidString, "catID": t.catID]   // để bấm vào thông báo nhảy đúng việc
         content.interruptionLevel = (t.catID == "abnormal" || t.catID == "important") ? .timeSensitive : .active
 
         func add(_ id: String, _ dc: DateComponents, repeats: Bool) {
@@ -304,16 +305,48 @@ enum AppTab: CaseIterable {
 enum Route: Hashable { case cat(Cat), all }
 
 final class AppState: ObservableObject {
+    static let shared = AppState()
     @Published var tab: AppTab = .home
     @Published var path: [Route] = []
+    /// Việc vừa được mở từ thông báo: danh sách tự cuộn tới và tô sáng việc này
+    @Published var focusTaskID: UUID? = nil
+
+    func open(taskID: UUID, catID: String) {
+        tab = .home
+        path = [.cat(catOf(catID))]
+        focusTaskID = taskID
+    }
+}
+
+/// Bấm vào thông báo (kể cả khi app đang tắt) -> mở đúng hạng mục và đúng việc đó
+final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = NotificationDelegate()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        let u = response.notification.request.content.userInfo
+        if let s = u["taskID"] as? String, let id = UUID(uuidString: s) {
+            let cat = (u["catID"] as? String) ?? ""
+            DispatchQueue.main.async { AppState.shared.open(taskID: id, catID: cat) }
+        }
+        completionHandler()
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
 }
 
 @main
 struct NhacViecApp: App {
     @StateObject private var store = Store()
-    @StateObject private var app = AppState()
+    @StateObject private var app = AppState.shared
     @Environment(\.scenePhase) private var phase
-    init() { Notifier.requestAuth() }
+    init() {
+        UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
+        Notifier.requestAuth()
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -321,6 +354,11 @@ struct NhacViecApp: App {
                 .onChange(of: phase) { _, p in
                     if p == .active {
                         store.objectWillChange.send()
+                        // Lần đầu sau khi cập nhật: đặt lại thông báo cũ để chúng mang theo thông tin việc (bấm vào là nhảy đúng việc)
+                        if !UserDefaults.standard.bool(forKey: "notifTap.v1") {
+                            store.rescheduleAll()
+                            UserDefaults.standard.set(true, forKey: "notifTap.v1")
+                        }
                         // Mở app = đã đọc: xoá số đỏ trên biểu tượng và các thông báo còn trên màn hình khoá
                         UNUserNotificationCenter.current().setBadgeCount(0) { _ in }
                         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
@@ -683,6 +721,7 @@ struct TaskListView: View {
                           onBell: { if cat != nil { app.path = [.all] } })
                 chips
                 searchBar
+                ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 12) {
                         ForEach(sections) { sec in section(sec) }
@@ -695,6 +734,9 @@ struct TaskListView: View {
                     }
                     .padding(.horizontal, 12)
                 }
+                .onAppear { focusFromNotification(proxy) }
+                .onChange(of: app.focusTaskID) { _, _ in focusFromNotification(proxy) }
+                }
             }
             Button { editing = TaskItem(catID: cat?.id ?? "todo", mode: (cat?.id ?? "todo") == "todo" ? .note : .once) } label: {
                 Image(systemName: "plus").font(.title.bold()).foregroundStyle(.white)
@@ -705,6 +747,17 @@ struct TaskListView: View {
         .safeAreaInset(edge: .bottom) { BottomBar() }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $editing) { EditView(task: $0) }
+    }
+
+    /// Mở từ thông báo: cuộn tới đúng việc, tô sáng vài giây
+    private func focusFromNotification(_ proxy: ScrollViewProxy) {
+        guard let id = app.focusTaskID else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            withAnimation { proxy.scrollTo(id, anchor: .center) }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+            if app.focusTaskID == id { withAnimation { app.focusTaskID = nil } }
+        }
     }
 
     private var chips: some View {
@@ -796,6 +849,30 @@ struct TaskListView: View {
         .background(RoundedRectangle(cornerRadius: 22).fill(Color.gray.opacity(0.18)))
     }
 
+    /// Việc nhiều giờ: mỗi lần nhắc là 1 ô giờ. Xanh + dấu tích = đã check, viền màu = lần kế tiếp, xám = chưa tới.
+    @ViewBuilder
+    private func slotChips(_ t: TaskItem, _ c: Cat) -> some View {
+        let ms = t.slotMinutes
+        let done = t.doneToday
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 5) {
+                ForEach(Array(ms.enumerated()), id: \.offset) { pair in
+                    let isDone = pair.offset < done
+                    let isNext = pair.offset == done
+                    HStack(spacing: 3) {
+                        Image(systemName: isDone ? "checkmark.circle.fill" : (isNext ? "circle.dashed" : "circle"))
+                        Text(String(format: "%02d:%02d", pair.element / 60, pair.element % 60))
+                    }
+                    .font(.caption2.bold())
+                    .padding(.horizontal, 6).padding(.vertical, 3)
+                    .foregroundStyle(isDone ? Color.white : (isNext ? c.color : Color.secondary))
+                    .background(Capsule().fill(isDone ? Color.green : (isNext ? c.color.opacity(0.18) : Color.gray.opacity(0.12))))
+                    .overlay(Capsule().stroke(isNext ? c.color : Color.clear, lineWidth: 1))
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private func row(_ t: TaskItem, tick: Bool) -> some View {
         let c = catOf(t.catID)
@@ -812,6 +889,7 @@ struct TaskListView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(t.title).font(.footnote.bold()).lineLimit(1).minimumScaleFactor(0.8)
                 Text(t.subtitle).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                if tick && t.mode == .multi && !t.slotMinutes.isEmpty { slotChips(t, c) }
             }
             Spacer(minLength: 4)
             if tick && t.mode == .multi && t.doneToday > 0 {
@@ -822,6 +900,8 @@ struct TaskListView: View {
             Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.blue)
         }
         .padding(.horizontal, 10).padding(.vertical, 8).contentShape(Rectangle())
+        .background(app.focusTaskID == t.id ? Color.yellow.opacity(0.4) : Color.clear)
+        .id(t.id)
         .onTapGesture { editing = t }
     }
 }
