@@ -184,7 +184,47 @@ enum Notifier {
     }
     static func ids(_ t: TaskItem) -> [String] {
         (1...7).map { "\(t.id)-w\($0)" } + ["\(t.id)-once", "\(t.id)-daily", "\(t.id)-month", "\(t.id)-year"]
-            + (0..<24).map { "\(t.id)-s\($0)" }
+            + (0..<24).map { "\(t.id)-s\($0)" } + (0..<maxShots).map { "\(t.id)-x\($0)" }
+    }
+    /// Số thông báo đặt riêng từng lần tối đa cho 1 việc (iOS giữ tối đa 64 thông báo chờ cho cả app)
+    static let maxShots = 24
+
+    /// Một lần nhắc sắp tới của việc: ngày giờ thật, và đã tích xong chưa
+    struct Shot { let slot: Int; let minute: Int; let date: Date; let done: Bool }
+
+    /// Kỳ của ngày làm việc d đã được tích xong chưa (đúng với cách ẩn việc trong isHidden)
+    static func covered(_ t: TaskItem, bizDay d: Date, slot: Int) -> Bool {
+        let c = Calendar.current
+        if t.mode == .multi {
+            guard let sd = t.slotsDay, Prefs.bizDay(sd) == d else { return false }
+            return slot < (t.slotsDone ?? 0)
+        }
+        guard let da = t.doneAt else { return false }
+        let bd = Prefs.bizDay(da)
+        switch t.mode {
+        case .daily, .weekly: return bd == d
+        case .monthly: return c.isDate(bd, equalTo: d, toGranularity: .month)
+        case .yearly: return c.isDate(bd, equalTo: d, toGranularity: .year)
+        default: return false
+        }
+    }
+
+    /// Các lần nhắc từ bây giờ đến `days` ngày tới (có tính ca đêm: giờ 00:00-07:55 rơi sang ngày lịch kế tiếp)
+    static func upcoming(_ t: TaskItem, days: Int) -> [Shot] {
+        let cal = Calendar.current, now = Date(), today = Prefs.bizDay(now)
+        let mins: [Int] = t.mode == .multi ? t.slotMinutes : [minutesOfDay(t.time)]
+        var out: [Shot] = []
+        for k in 0..<days {
+            guard let d = cal.date(byAdding: .day, value: k, to: today), t.occurs(on: d) else { continue }
+            for (i, m) in mins.enumerated() {
+                guard Prefs.inShift(m) else { continue }
+                let night = Prefs.shift == "night" && m <= 7 * 60 + 55
+                let base = night ? (cal.date(byAdding: .day, value: 1, to: d) ?? d) : d
+                guard let fire = cal.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: base), fire > now else { continue }
+                out.append(Shot(slot: i, minute: m, date: fire, done: covered(t, bizDay: d, slot: i)))
+            }
+        }
+        return out.sorted { $0.date < $1.date }
     }
     static func cancel(_ t: TaskItem) {
         let c = UNUserNotificationCenter.current()
@@ -195,18 +235,37 @@ enum Notifier {
         cancel(t)
         guard Prefs.shouldNotify(t.catID) else { return }   // khu vực không được chọn: tắt thông báo
         let c = UNUserNotificationCenter.current()
-        let content = UNMutableNotificationContent()
-        content.title = catOf(t.catID).name
-        content.body = t.title
-        content.sound = Prefs.soundOn ? UNNotificationSound.default : nil
-        content.badge = 1   // chưa đọc: hiện số 1 đỏ trên biểu tượng app
-        content.userInfo = ["taskID": t.id.uuidString, "catID": t.catID]   // để bấm vào thông báo nhảy đúng việc
-        content.interruptionLevel = (t.catID == "abnormal" || t.catID == "important") ? .timeSensitive : .active
+        /// slot = giờ (phút trong ngày) của lần nhắc: chỉ có ở việc nhiều giờ, để bấm vào thông báo thì tô đúng giờ đó
+        func content(_ slot: Int?) -> UNMutableNotificationContent {
+            let nc = UNMutableNotificationContent()
+            nc.title = catOf(t.catID).name
+            nc.body = slot.map { String(format: "%02d:%02d · ", $0 / 60, $0 % 60) + t.title } ?? t.title
+            nc.sound = Prefs.soundOn ? UNNotificationSound.default : nil
+            nc.badge = 1   // chưa đọc: hiện số 1 đỏ trên biểu tượng app
+            var info: [String: Any] = ["taskID": t.id.uuidString, "catID": t.catID]   // để bấm vào thông báo nhảy đúng việc
+            if let s = slot { info["slot"] = s }
+            nc.userInfo = info
+            nc.interruptionLevel = (t.catID == "abnormal" || t.catID == "important") ? .timeSensitive : .active
+            return nc
+        }
 
-        func add(_ id: String, _ dc: DateComponents, repeats: Bool) {
+        func add(_ id: String, _ dc: DateComponents, repeats: Bool, slot: Int? = nil) {
             guard Prefs.inShift((dc.hour ?? 0) * 60 + (dc.minute ?? 0)) else { return }   // ngoài khung giờ của ca: không thông báo
-            c.add(UNNotificationRequest(identifier: id, content: content,
+            c.add(UNNotificationRequest(identifier: id, content: content(slot),
                                         trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: repeats)))
+        }
+
+        // Việc đã tích xong TRƯỚC giờ nhắc: lịch lặp không bỏ qua riêng 1 lần được, nên đặt riêng từng lần chưa làm.
+        // Mỗi lần mở app sẽ tính lại; hết kỳ đã làm thì tự về lịch lặp bình thường.
+        if t.mode != .once && t.mode != .note {
+            let ups = upcoming(t, days: t.mode == .yearly ? 400 : (t.mode == .monthly ? 62 : 14))
+            if ups.contains(where: { $0.done }) {
+                for (n, u) in ups.filter({ !$0.done }).prefix(maxShots).enumerated() {
+                    let dc = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: u.date)
+                    add("\(t.id)-x\(n)", dc, repeats: false, slot: t.mode == .multi ? u.minute : nil)
+                }
+                return
+            }
         }
         let hm = Calendar.current.dateComponents([.hour, .minute], from: t.time)
         // Tính theo ca: ca đêm đổi ngày lúc 07:55, nên giờ 00:00-07:55 thuộc về ngày làm việc hôm trước
@@ -232,7 +291,7 @@ enum Notifier {
         case .multi:
             for (i, m) in t.slotMinutes.enumerated() {
                 var dc = DateComponents(); dc.hour = m / 60; dc.minute = m % 60
-                add("\(t.id)-s\(i)", dc, repeats: true)
+                add("\(t.id)-s\(i)", dc, repeats: true, slot: m)
             }
         }
     }
@@ -275,10 +334,11 @@ final class Store: ObservableObject {
             let n = tasks[i].doneToday + 1
             tasks[i].slotsDone = n; tasks[i].slotsDay = Date()
             if n >= tasks[i].slotMinutes.count { tasks[i].doneAt = Date() }
+            Notifier.schedule(tasks[i])   // giờ đã tích trước giờ nhắc thì không nhắc nữa
             return
         }
         tasks[i].doneAt = Date()
-        if !tasks[i].isRecurring { Notifier.cancel(tasks[i]) }
+        if !tasks[i].isRecurring { Notifier.cancel(tasks[i]) } else { Notifier.schedule(tasks[i]) }
     }
     /// Lỡ tích nhầm: bỏ tích
     func undo(_ t: TaskItem) {
@@ -287,6 +347,7 @@ final class Store: ObservableObject {
         if tasks[i].mode == .multi {
             tasks[i].slotsDone = max(0, tasks[i].doneToday - 1); tasks[i].slotsDay = Date()
             tasks[i].doneAt = nil
+            Notifier.schedule(tasks[i])
             return
         }
         tasks[i].doneAt = nil
@@ -309,11 +370,15 @@ final class AppState: ObservableObject {
     @Published var path: [Route] = []
     /// Việc vừa được mở từ thông báo: danh sách tự cuộn tới và tô sáng việc này
     @Published var focusTaskID: UUID? = nil
+    /// Việc nhiều giờ mở từ thông báo: giờ nào đang nhắc (phút trong ngày) để tô đúng ô giờ đó
+    struct SlotFocus: Equatable { let id: UUID; let minute: Int }
+    @Published var slotFocus: SlotFocus? = nil
 
-    func open(taskID: UUID, catID: String) {
+    func open(taskID: UUID, catID: String, slot: Int? = nil) {
         tab = .home
         path = [.cat(catOf(catID))]
         focusTaskID = taskID
+        slotFocus = slot.map { SlotFocus(id: taskID, minute: $0) }
     }
 }
 
@@ -326,7 +391,8 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
         let u = response.notification.request.content.userInfo
         if let s = u["taskID"] as? String, let id = UUID(uuidString: s) {
             let cat = (u["catID"] as? String) ?? ""
-            DispatchQueue.main.async { AppState.shared.open(taskID: id, catID: cat) }
+            let slot = u["slot"] as? Int
+            DispatchQueue.main.async { AppState.shared.open(taskID: id, catID: cat, slot: slot) }
         }
         completionHandler()
     }
@@ -353,11 +419,9 @@ struct NhacViecApp: App {
                 .onChange(of: phase) { _, p in
                     if p == .active {
                         store.objectWillChange.send()
-                        // Lần đầu sau khi cập nhật: đặt lại thông báo cũ để chúng mang theo thông tin việc (bấm vào là nhảy đúng việc)
-                        if !UserDefaults.standard.bool(forKey: "notifTap.v1") {
-                            store.rescheduleAll()
-                            UserDefaults.standard.set(true, forKey: "notifTap.v1")
-                        }
+                        // Mỗi lần mở app đặt lại lịch nhắc: việc đã làm trước giờ thì bỏ lần đó, hết kỳ thì tự về lịch lặp
+                        store.rescheduleAll()
+                        UserDefaults.standard.set(true, forKey: "notifTap.v1")
                         // Mở app = đã đọc: xoá số đỏ trên biểu tượng và các thông báo còn trên màn hình khoá
                         UNUserNotificationCenter.current().setBadgeCount(0) { _ in }
                         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
@@ -849,26 +913,49 @@ struct TaskListView: View {
     }
 
     /// Việc nhiều giờ: mỗi lần nhắc là 1 ô giờ. Xanh + dấu tích = đã check, viền màu = lần kế tiếp, xám = chưa tới.
+    /// Dãy giờ tự cuộn tới giờ kế tiếp; mở từ thông báo thì cuộn tới và tô cam đúng giờ đang nhắc, kèm dòng chữ phía dưới.
     @ViewBuilder
     private func slotChips(_ t: TaskItem, _ c: Cat) -> some View {
         let ms = t.slotMinutes
         let done = t.doneToday
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 5) {
-                ForEach(Array(ms.enumerated()), id: \.offset) { pair in
-                    let isDone = pair.offset < done
-                    let isNext = pair.offset == done
-                    HStack(spacing: 3) {
-                        Image(systemName: isDone ? "checkmark.circle.fill" : (isNext ? "circle.dashed" : "circle"))
-                        Text(String(format: "%02d:%02d", pair.element / 60, pair.element % 60))
+        let fm: Int? = (app.slotFocus?.id == t.id) ? app.slotFocus?.minute : nil
+        let fi: Int? = fm.flatMap { ms.firstIndex(of: $0) }
+        VStack(alignment: .leading, spacing: 3) {
+            ScrollViewReader { sp in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 5) {
+                        ForEach(Array(ms.enumerated()), id: \.offset) { pair in
+                            let isDone = pair.offset < done
+                            let isNext = pair.offset == done
+                            let isFocus = pair.offset == fi
+                            HStack(spacing: 3) {
+                                Image(systemName: isDone ? "checkmark.circle.fill" : (isFocus ? "bell.fill" : (isNext ? "circle.dashed" : "circle")))
+                                Text(String(format: "%02d:%02d", pair.element / 60, pair.element % 60))
+                            }
+                            .font(.caption2.bold())
+                            .padding(.horizontal, 6).padding(.vertical, 3)
+                            .foregroundStyle(isDone ? Color.white : (isFocus ? Color.white : (isNext ? c.color : Color.secondary)))
+                            .background(Capsule().fill(isDone ? Color.green : (isFocus ? Color.orange : (isNext ? c.color.opacity(0.18) : Color.gray.opacity(0.12)))))
+                            .overlay(Capsule().stroke(isFocus ? Color.orange : (isNext ? c.color : Color.clear), lineWidth: 1))
+                            .id(pair.offset)
+                        }
                     }
-                    .font(.caption2.bold())
-                    .padding(.horizontal, 6).padding(.vertical, 3)
-                    .foregroundStyle(isDone ? Color.white : (isNext ? c.color : Color.secondary))
-                    .background(Capsule().fill(isDone ? Color.green : (isNext ? c.color.opacity(0.18) : Color.gray.opacity(0.12))))
-                    .overlay(Capsule().stroke(isNext ? c.color : Color.clear, lineWidth: 1))
                 }
+                .onAppear { scrollSlot(sp, ms.count, fi ?? min(done, max(ms.count - 1, 0))) }
+                .onChange(of: app.slotFocus) { _, _ in scrollSlot(sp, ms.count, fi ?? min(done, max(ms.count - 1, 0))) }
+                .onChange(of: done) { _, _ in scrollSlot(sp, ms.count, min(done, max(ms.count - 1, 0))) }
             }
+            if let m = fm, let i = fi, i >= done {
+                Label(String(format: "Đang nhắc lúc %02d:%02d", m / 60, m % 60), systemImage: "bell.fill")
+                    .font(.caption2.bold()).foregroundStyle(.orange)
+            }
+        }
+    }
+
+    private func scrollSlot(_ sp: ScrollViewProxy, _ count: Int, _ idx: Int) {
+        guard count > 0 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            withAnimation { sp.scrollTo(idx, anchor: .center) }
         }
     }
 
