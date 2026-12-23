@@ -374,9 +374,11 @@ const oldL=lab(B),nowL=lab(rows),old={},now={};B.forEach(r=>{if(r.id)old[r.id]=r
 const gone=Object.keys(old).filter(id=>now[id]!==old[id]),used=new Set(),who=new Map();
 rows.forEach(r=>{if(!r.id)return;const x=r.rep||(r.sub&&r.p.fixed&&r.p.fixed!==r.id?r.p.fixed:null);if(x&&x!==r.id){who.set(r,x);used.add(x)}});
 rows.forEach(r=>{if(!r.id||who.has(r)||old[r.id]===r.p.job)return;const free=gone.filter(i=>i!==r.id&&!used.has(i)&&old[i]===r.p.job),x=free.find(i=>!now[i])||free[0];if(x){who.set(r,x);used.add(x)}});
+/* Recheck thay Recheck: người dồn vào đúng chỗ của người đã rời hàng Recheck */
+if(calc===planCalc)rows.forEach(r=>{if(!r.id||who.has(r)||r.p.job!=='Recheck'||old[r.id]!=='Recheck')return;const x=gone.find(i=>!used.has(i)&&oldL[i]===nowL[r.id]);if(x){who.set(r,x);used.add(x)}});
 return r=>{if(!r.id)return '';const x=who.get(r),o=old[r.id];let t='';
 if(x){const why=(calc===trPlanCalc?absentReason(x,date):dimAway(x,date))||(now[x]?'đang làm '+nowL[x]:'');t+=`<div><span class="pill warn">Thay ${esc(x)}${why?' ('+esc(why)+')':''}${r.cross?' · từ '+esc(r.cross)+' sang':isEx(r.id)||r.guest?' · người bộ phận khác':''}</span></div>`}
-if(o&&o!==r.p.job)t+=`<div><span class="pill blue">Vị trí cũ: ${esc(oldL[r.id])}</span></div>`;return t}}
+if(o&&(o!==r.p.job||(x&&oldL[r.id]!==nowL[r.id])))t+=`<div><span class="pill blue">Vị trí cũ: ${esc(oldL[r.id])}</span></div>`;return t}}
 function dimAway(id,date){if(NOAB)return "";return absentReason(id,date)||(XIN?"":(xBorrow(date).idTR[id]?"Sang Test Room":""))}
 function xMatch(slots,donors,okF,costF,wF){const o={};if(slots.length>3){const used=new Set();slots.forEach(k=>{const c=donors.filter(id=>!used.has(id)&&okF(k,id)).sort((a,b)=>costF(k,a)-costF(k,b))[0];if(c){o[k]=c;used.add(c)}});return o}
 let best=null;const rec=(n,used,sel,cnt,w,c)=>{if(n===slots.length){if(!best||cnt>best.cnt||(cnt===best.cnt&&(w>best.w||(w===best.w&&c<best.c))))best={cnt,w,c,sel:sel.slice()};return}const k=slots[n];sel[n]="";rec(n+1,used,sel,cnt,w,c);donors.forEach(id=>{if(used.has(id)||!okF(k,id))return;used.add(id);sel[n]=id;rec(n+1,used,sel,cnt+1,w+wF(k),c+costF(k,id));used.delete(id)})};rec(0,new Set(),[],0,0,0);if(best)slots.forEach((k,n)=>{if(best.sel[n])o[k]=best.sel[n]});return o}
